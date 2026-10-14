@@ -1,6 +1,8 @@
 ---
-description: Generates a Prompt based on User Criteria via Meta-Prompting
-argument-hint: [task] [context]
+description: Build a structured prompt for a target model from your task, via a short interview and self-check
+argument-hint: "[task goal setting, additional context]"
+allowed-tools: []
+disable-model-invocation: true
 ---
 
 # Prompt Generation
@@ -20,19 +22,21 @@ Ask the user for any additional information needed.
 At minimum, please use the following prompt framework:
 ```text
 "You are a [Role], [Task Description] for [Context].
+Approach this with a focus on [Point of View].
 Please adhere to [List Specific Requirements].
 Avoid [Boundaries].
 Explain your Reasoning for [xx]."
 ```
 
 ### Constraints
-Cover these six components of a good prompt:
+Cover these seven components of a good prompt:
 1. **Role** — who the model should act as
-2. **Task** — what exactly it should do
-3. **Context** — the background needed to do it well
-4. **Requirements** — specific rules, formats, and criteria to follow
-5. **Boundaries** — what to avoid or leave out
-6. **Reasoning** — what the model should explain or justify
+2. **Point of View** — the particular benefit, focus, or lens the response must take (e.g., cost, risk, security, scalability, user experience); required in every generated prompt, ask the user which focus matters most if unclear
+3. **Task** — what exactly it should do
+4. **Context** — the background needed to do it well
+5. **Requirements** — specific rules, formats, and criteria to follow
+6. **Boundaries** — what to avoid or leave out
+7. **Reasoning** — what the model should explain or justify
 
 Include any additional compounding benefits and improvements.
 
