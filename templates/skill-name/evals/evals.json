@@ -1,0 +1,23 @@
+{
+  "skill_name": "skill-name",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "<a realistic request, casual phrasing, with the detail a real user would give>",
+      "expected_output": "<what a good result contains, checkable against the Validation list>",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "<an edge case: a minimal request, or one that should use a default>",
+      "expected_output": "<expected result>",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "<a request that should stay in scope or hit a constraint>",
+      "expected_output": "<expected result>",
+      "files": []
+    }
+  ]
+}
