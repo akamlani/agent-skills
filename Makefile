@@ -19,7 +19,7 @@ endif
 #################### Makefile Context
 .DEFAULT_GOAL := info
 
-.PHONY: help info info_dotfiles
+.PHONY: help help_skills info info_dotfiles
 help:
 	@echo "Commands  : "
 	@echo "download  : downloads dependencies distribution"
@@ -28,6 +28,11 @@ help:
 	@echo "format    : formatting and linting of project $(PACKAGE_NAME)"
 	@echo "clean     : cleans all files or project $(PACKAGE_INSTALL_NAME)"
 	@echo "test      : execute unit testing"
+
+help_skills:
+	@echo "Skill Commands : "
+	@echo "list_skills    : list available skills (name and path), including the template"
+	@echo "validate_skill : validate a skill or the template: make validate_skill SKILL=<dir>"
 
 info:
 	@echo "Git Root:       $(GIT_ROOT)"
@@ -78,6 +83,27 @@ link_vaultspace:
 	ln -sfn $(VAULTSPACE_ROOT)/artifactlib 	stores/artifactlib
 	ln -sfn $(VAULTSPACE_ROOT)/promptlib 	stores/promptlib
 	ln -sfn $(VAULTSPACE_ROOT)/planlib 		stores/planlib
+
+
+#################### Skill area
+# Agent Skills reference validator (https://agentskills.io/specification), run ephemerally via uvx
+SKILLS_REF ?= git+https://github.com/agentskills/agentskills\#subdirectory=skills-ref
+
+.PHONY: list_skills validate_skill
+
+# lists every directory under packages/ and templates/ that contains a SKILL.md
+list_skills:
+	@printf '%-24s %s\n' "SKILL" "PATH"
+	@find packages templates -name SKILL.md | sort | while read -r f; do \
+		printf '%-24s %s\n' "$$(sed -n 's/^name: *//p' "$$f" | head -1)" "$$(dirname "$$f")"; \
+	done
+
+# usage: make validate_skill SKILL=packages/data/synthetic/skills/synthetic-dataset
+validate_skill:
+	@test -n "$(SKILL)" || { echo "Usage: make validate_skill SKILL=<path-to-skill-directory>"; exit 1; }
+	@echo "Validating skill $(SKILL)..."
+	@uvx --from "$(SKILLS_REF)" skills-ref validate "$(SKILL)"
+
 
 #################### Coding Agents
 PROJECT_DIR ?= $(GIT_ROOT)
