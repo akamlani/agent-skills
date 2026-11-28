@@ -1,0 +1,23 @@
+{
+  "skill_name": "scout",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Scout open-source and commercial eval and simulation frameworks for LLM agents. Give me a catalog I can skim and a detailed version, plus a CSV.",
+      "expected_output": "Category AI/ML. Four files (catalog.md quick-view table, catalog-detail.md, catalog.csv, catalog.json) with identical row counts, required fields on every record, verified URLs, retrieved dates on stats, and a report listing anything unknown.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Find me some stuff on innovation programs.",
+      "expected_output": "Asks one focused question about angle or size (or states defaults: Incubation-Innovation, both kinds, about 10), then produces the catalog with the stated scope.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Explain how the LangGraph repository is structured and walk me through its architecture.",
+      "expected_output": "Does not trigger scout. Points to the explain skill because the request is about one repository's internals, not a catalog of sources.",
+      "files": []
+    }
+  ]
+}

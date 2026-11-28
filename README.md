@@ -71,7 +71,7 @@ agent-skills/
 │   │       └── skills/{identify,prioritize}/
 │   └── research/
 │       ├── .claude-plugin/plugin.json
-│       └── skills/futurism/
+│       └── skills/{futurism,scout}/
 ├── stores/
 │   ├── artifact-lib/            # symlinked from obsidian vault
 │   ├── context-lib/             # symlinked from obsidian vault (rules, styles, etc...)

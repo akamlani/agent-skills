@@ -1,0 +1,29 @@
+{
+  "skill_name": "futurism",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "What's coming in AI coding agents over the next several years? Our plan runs about two years.",
+      "expected_output": "Quick scan, about one page. Checks: (a) the range starts just beyond the two-year horizon; (b) 4-6 findings, each with source, date, and opened or summary-only; (c) all four futures appear, each with the test it met; (d) a counter-case and ranked uncertainties appear; (e) moves include a backcast, earliest first; (f) no assumptions, artifact, story, or embed sections.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "We're deciding how much of our delivery workflow to hand to AI coding agents. Brief us, and tell us how to keep watching this.",
+      "expected_output": "Full brief, 2-3 pages. Checks: (a) assumptions named with what would need to be true; (b) look-back answers what spurred it, what decisions by whom, and what people chose not to do, and fills the Triangle's weight of the past, push of the present, pull of the future; (c) findings span direct and analogous rings and say which rings were empty; (d) the four futures, a counter-case, and ranked uncertainties appear; (e) an artifact from the future, a story of about 150 words, and an embed plan with a stage and one or two rituals appear; (f) edge or local sources were sought on purpose and quick AI-search findings are labelled.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Do some futurism research for me.",
+      "expected_output": "Asks one focused question for the missing focus area and offers defaults for horizon, depth, and themes; does not start searching before the focus is known.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "Find GitHub repos for agent evaluation frameworks and put them in a table.",
+      "expected_output": "Does not trigger futurism; points to the scout skill because the request is a catalog of existing projects.",
+      "files": []
+    }
+  ]
+}

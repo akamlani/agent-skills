@@ -38,6 +38,7 @@ All skills ship as `packages/` plugins, not under `toolkit/ai/skills/` (which cu
 | `product/workflows` | `identify` | Brainstorm 8-10 current-state team workflows as AI automation/redesign candidates, tied to a business priority and north star metric |
 | `product/workflows` | `prioritize` | Score candidate workflows High/Medium/Low on the 3V framework (Value, Viability, Velocity) and flag assumptions to validate |
 | `research` | `futurism` | Explore future trends, drivers, and signals in emerging technologies |
+| `research` | `scout` | Search the web for open-source and enterprise projects, repos, models, and datasets on a topic and build a verified source catalog — quick-view table, detailed view, CSV/JSON |
 
 Keep skills harness-neutral — describe *what* to ask the user; don't name harness-specific tools (e.g. `AskUserQuestion`).
 
