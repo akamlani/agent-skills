@@ -86,6 +86,20 @@
 
 ## packages/research/skills/futurism/
 - `SKILL.md` — skill: explore future trends and signals in AI and emerging technologies
+- `assets/futures-brief-template.md` — skeleton for the futures brief
+- `references/ideo-method.md` — near-futuring method from the IDEO sources
+- `references/futuring-system.md` — embedding futuring in a team
+- `references/glossary.md` — futures terms, methods, and frameworks
+- `references/scanning.md` — where and how to scan for trends, drivers, and signals
+- `references/sources.md` — people, organizations, and further reading
+- `evals/evals.json` — eval prompts for the skill
+
+## packages/research/skills/scout/
+- `SKILL.md` — skill: scout open-source and enterprise projects on a topic into a verified source catalog
+- `assets/catalog-template.md` — skeleton for the quick-view and detailed catalog files
+- `references/source-types.md` — where to look per category, query patterns, tag taxonomy
+- `references/record-schema.md` — catalog record fields and CSV/JSON mapping
+- `evals/evals.json` — eval prompts for the skill
 
 ## toolkit/ai/hooks/
 - `link_agents.sh` — shell script to symlink skills and commands into .claude/
