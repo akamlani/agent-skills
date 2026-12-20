@@ -45,33 +45,60 @@ agent-skills/
 │   ├── .claude-plugin/
 │   │   └── marketplace.json        # local plugin marketplace registry
 │   ├── ai/
-│   │   └── focus/
+│   │   ├── data/
+│   │   │   ├── .claude-plugin/plugin.json
+│   │   │   ├── connectors/
+│   │   │   │   └── skills/granola/
+│   │   │   └── synthetic/
+│   │   │       └── skills/synthetic-dataset/   # SKILL.md, scripts/generate.py, references/, assets/
+│   │   ├── datascience/
+│   │   │   ├── analysis/
+│   │   │   │   ├── .claude-plugin/plugin.json
+│   │   │   │   └── skills/{profiling,schema}/
+│   │   │   └── features/
+│   │   │       ├── .claude-plugin/plugin.json
+│   │   │       └── skills/feature-ideation/   # SKILL.md, scripts/feature_signal.py, references/, assets/
+│   │   ├── focus/
+│   │   │   ├── .claude-plugin/plugin.json
+│   │   │   ├── commands/search.md
+│   │   │   └── skills/{extraction,summarize,synthesize}/
+│   │   └── guardrails/
 │   │       ├── .claude-plugin/plugin.json
-│   │       ├── commands/search.md
-│   │       └── skills/{extraction,summarize,synthesize}/
-│   ├── design/
+│   │       └── skills/detect/              # SKILL.md, scripts/scan.py, assets/categories.json, references/
+│   ├── coach/
 │   │   ├── .claude-plugin/plugin.json
-│   │   └── skills/{brand-guidelines,marp}/
+│   │   └── storytelling/
+│   │       └── skills/{strategic-storytelling,self-story}/
 │   ├── dev/
 │   │   ├── .claude-plugin/plugin.json   # single manifest; commands/skills point into subfolders
+│   │   ├── architect/
+│   │   │   └── skills/{architecture-spec,diagramming}/
 │   │   ├── build/
-│   │   │   └── skills/{explain,refactor}/
+│   │   │   └── skills/{explain,refactor,review,testing}/
 │   │   ├── deploy/                      # placeholder — empty
 │   │   ├── docgen/
 │   │   │   ├── commands/write-index.md
 │   │   │   └── skills/{write-agent,write-docstring}/
 │   │   └── experiment/                  # placeholder — empty
+│   ├── employment/
+│   │   ├── .claude-plugin/plugin.json
+│   │   └── skills/ats-keywords/        # SKILL.md, scripts/keyword_candidates.py, references/, assets/
 │   ├── finance/
 │   │   ├── .claude-plugin/plugin.json
 │   │   └── skills/write-invoice/
 │   ├── product/
 │   │   ├── .claude-plugin/plugin.json
 │   │   ├── commands/prompt-gen.md
+│   │   ├── design/
+│   │   │   └── skills/{brand-guidelines,marp}/
 │   │   └── workflows/
 │   │       └── skills/{identify,prioritize}/
-│   └── research/
+│   ├── research/
+│   │   ├── .claude-plugin/plugin.json
+│   │   └── skills/{futurism,scout}/
+│   └── writing/
 │       ├── .claude-plugin/plugin.json
-│       └── skills/{futurism,scout}/
+│       └── skills/cheatsheet/          # SKILL.md, scripts/{to_markdown,render_pdf,verify_pdf}.py, assets/, references/
 ├── stores/
 │   ├── artifact-lib/            # symlinked from obsidian vault
 │   ├── context-lib/             # symlinked from obsidian vault (rules, styles, etc...)

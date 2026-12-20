@@ -1,0 +1,170 @@
+# Event log: one row per security alert. Binary target (true positive) with a leakage column,
+# non-random missingness, duplicates, sentinels, impossible dates, and label noise.
+name: security_alerts
+seed: 20261010
+rows: 6000
+
+time:
+  column: detected_at
+  start: 2026-04-01
+  end: 2026-09-30
+  weekday_weights: [1, 1, 1, 1, 1, 0.45, 0.45]            # Mon..Sun
+  hour_weights: [0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 1, 1, 1, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1.6, 1, 1, 1, 0.6, 0.6, 0.6]
+  spikes: {count: 4, multiplier: 3}
+
+target:
+  column: is_true_positive
+  kind: binary
+  rate: 0.08
+  effects:                                                  # logit shifts relative to the base rate
+    alert_category:
+      malware: 0.93
+      ransomware_behavior: 1.06
+      suspicious_process: -0.5
+      lateral_movement: 0.45
+      phishing: 0.25
+      bec: 0.63
+      malicious_attachment: 0.13
+      spam_bypass: -1.45
+      impossible_travel: -0.31
+      brute_force: -0.5
+      mfa_fatigue: 0.25
+      privilege_escalation: 0.45
+      public_bucket: -0.14
+      iam_misconfig: -0.74
+      exposed_secret: 0.71
+      unusual_api_call: -1.03
+      port_scan: -1.45
+      c2_beacon: 0.78
+      data_exfil: 0.86
+      dns_tunnel: 0.25
+
+columns:
+  - {name: alert_id, kind: id, prefix: "ALR-", start: 100000}
+  - {name: detected_at, kind: time}
+  - {name: resolved_at, kind: datetime, offset_from: detected_at, offset_minutes: time_to_resolve_min}
+  - name: provider
+    kind: category
+    values: [SentinelForge, MailShield, IdentiGuard, CloudPosture360, NetWatchPro]
+    weights: [0.30, 0.22, 0.18, 0.15, 0.15]
+  - name: platform
+    kind: category
+    by: provider
+    values_by:
+      SentinelForge: [Windows, macOS, Linux]
+      MailShield: [M365, GoogleWorkspace]
+      IdentiGuard: [Okta, Azure, M365]
+      CloudPosture360: [AWS, Azure, GCP]
+      NetWatchPro: [Windows, Linux, AWS]
+  - name: alert_category
+    kind: category
+    by: provider
+    values_by:
+      SentinelForge: [malware, ransomware_behavior, suspicious_process, lateral_movement]
+      MailShield: [phishing, bec, malicious_attachment, spam_bypass]
+      IdentiGuard: [impossible_travel, brute_force, mfa_fatigue, privilege_escalation]
+      CloudPosture360: [public_bucket, iam_misconfig, exposed_secret, unusual_api_call]
+      NetWatchPro: [port_scan, c2_beacon, data_exfil, dns_tunnel]
+  - name: rule_id
+    kind: derived
+    source: alert_category
+    map:
+      malware: R-101
+      ransomware_behavior: R-102
+      suspicious_process: R-103
+      lateral_movement: R-104
+      phishing: R-201
+      bec: R-202
+      malicious_attachment: R-203
+      spam_bypass: R-204
+      impossible_travel: R-301
+      brute_force: R-302
+      mfa_fatigue: R-303
+      privilege_escalation: R-304
+      public_bucket: R-401
+      iam_misconfig: R-402
+      exposed_secret: R-403
+      unusual_api_call: R-404
+      port_scan: R-501
+      c2_beacon: R-502
+      data_exfil: R-503
+      dns_tunnel: R-504
+  - name: severity
+    kind: category
+    by: is_true_positive
+    values: [low, medium, high, critical]
+    weights_by:
+      "0": [0.45, 0.35, 0.15, 0.05]
+      "1": [0.10, 0.25, 0.40, 0.25]
+  - name: mitre_tactic
+    kind: derived
+    source: alert_category
+    map:
+      malware: Execution
+      ransomware_behavior: Impact
+      suspicious_process: Execution
+      lateral_movement: Lateral Movement
+      phishing: Initial Access
+      bec: Initial Access
+      malicious_attachment: Initial Access
+      spam_bypass: Initial Access
+      impossible_travel: Credential Access
+      brute_force: Credential Access
+      mfa_fatigue: Credential Access
+      privilege_escalation: Privilege Escalation
+      public_bucket: Collection
+      iam_misconfig: Privilege Escalation
+      exposed_secret: Credential Access
+      unusual_api_call: Discovery
+      port_scan: Discovery
+      c2_beacon: Command and Control
+      data_exfil: Exfiltration
+      dns_tunnel: Command and Control
+  - name: detection_score
+    kind: numeric
+    dist: beta
+    by: is_true_positive
+    params_by: {"0": {a: 2, b: 4}, "1": {a: 5, b: 2}}
+    round: 3
+  - {name: asset_id, kind: formatted, fmt: "AST-{:04d}", max: 1500}
+  - {name: user_email, kind: email, users: 900, domains: 12, tags: [pii]}
+  - {name: source_ip, kind: ip, cidr: 10.0.0.0/8}
+  - name: country
+    kind: category
+    values: [US, GB, SG, DE, IN, AU, BR, JP]
+    weights: [0.35, 0.12, 0.12, 0.10, 0.10, 0.08, 0.07, 0.06]
+  - name: time_to_triage_min
+    kind: numeric
+    dist: lognormal
+    by: severity
+    params: {sigma: 0.7}
+    params_by: {low: {mean: 3.3}, medium: {mean: 3.3}, high: {mean: 2.6}, critical: {mean: 2.0}}
+    round: 1
+  - name: time_to_resolve_min
+    kind: numeric
+    dist: lognormal
+    by: is_true_positive
+    params_by: {"0": {mean: 3.8, sigma: 0.9}, "1": {mean: 5.0, sigma: 0.9}}
+    plus: time_to_triage_min
+    round: 1
+    null_where: "status != 'closed'"
+  - {name: analyst_tier, kind: category, values: [T1, T2, T3], weights: [0.70, 0.24, 0.06]}
+  - {name: status, kind: category, values: [closed, in_progress, open], weights: [0.85, 0.07, 0.08]}
+  - {name: is_true_positive, kind: target}
+  - name: analyst_notes
+    kind: text
+    fill_rate: 0.45
+    templates: [Reviewed telemetry no further action, Escalated to tier 2 for host isolation, User confirmed activity was expected, Matched known benign scanner, Credential reset requested, Awaiting customer response, Correlated with earlier alert on same asset]
+
+issues:
+  - {type: leakage_column, name: final_disposition, source: is_true_positive, choices: {"0": [benign, false_positive, tuned_rule, duplicate_alert], "1": [confirmed_incident, true_positive]}}
+  - {type: constant_column, name: schema_version, value: v2.3}
+  - {type: nulls, column: source_ip, where: "provider == 'NetWatchPro' and detected_at >= '2026-07-15'", rate: 1.0}
+  - {type: nulls, column: time_to_resolve_min, also: [resolved_at], where: "status == 'closed'", count: 60}
+  - {type: sentinels, column: time_to_triage_min, values: [-1, 99999], count: 12}
+  - {type: order_violation, later: resolved_at, earlier: detected_at, count: 15}
+  - {type: future_dates, column: detected_at, after: 2027-03-01, span_days: 90, count: 8}
+  - {type: label_variants, column: severity, rate: 0.12}
+  - {type: placeholders, column: platform, values: ["N/A", unknown, ""], count: 90}
+  - {type: conflicting_keys, key: alert_id, change_columns: [severity, status], count: 12}
+  - {type: duplicates, rate: 0.03}

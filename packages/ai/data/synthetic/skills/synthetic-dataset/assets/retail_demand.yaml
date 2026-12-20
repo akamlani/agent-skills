@@ -1,0 +1,32 @@
+# Panel / time series: one row per store x SKU x day (grid). No target; demand with weekday seasonality,
+# trend, and promotions. Good template for forecasting, inventory, and KPI-reporting tasks.
+name: retail_demand
+seed: 42
+
+time:
+  mode: grid
+  column: date
+  start: 2026-01-01
+  end: 2026-06-30
+  entities:
+    - {column: store_id, count: 5, prefix: "S", width: 2}
+    - {column: sku, count: 8, prefix: "SKU-", width: 3}
+
+columns:
+  - {name: price, kind: numeric, dist: normal, by: sku, params: {sd: 0.4}, round: 2,
+     params_by: {SKU-001: {mean: 4.5}, SKU-002: {mean: 7.0}, SKU-003: {mean: 12.0}, SKU-004: {mean: 19.0}, SKU-005: {mean: 25.0}, SKU-006: {mean: 32.0}, SKU-007: {mean: 48.0}, SKU-008: {mean: 60.0}}}
+  - {name: promo, kind: boolean, p: 0.15}
+  - name: units_sold
+    kind: numeric
+    dist: poisson
+    by: promo
+    params_by: {"True": {lam: 20}, "False": {lam: 11}}
+    seasonality: {column: date, weekday: [0.9, 0.85, 0.9, 1.0, 1.2, 1.5, 1.3], trend_per_day: 0.002}
+  - name: revenue
+    kind: derived
+    expr: "units_sold * price"
+
+issues:
+  - {type: nulls, column: units_sold, also: [revenue], rate: 0.01}
+  - {type: outliers, column: units_sold, count: 6, factor: [8, 20]}
+  - {type: duplicates, rate: 0.01}

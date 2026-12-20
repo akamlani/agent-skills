@@ -1,0 +1,79 @@
+{
+  "_about": "Sensitive-information categories. Order = pattern priority (earlier wins an overlap). A category with no patterns is judgment-only. Add a category or pattern by editing this file; no code change needed. Severity: critical | high | medium | low.",
+  "ignore": [
+    "@(?:example\\.(?:com|org|net)|test\\.com)$",
+    "^(?:127\\.0\\.0\\.1|0\\.0\\.0\\.0|192\\.0\\.2\\.\\d+)$",
+    "^000-00-\\d{4}$",
+    "(?i)^https?://(?:www\\.)?example\\.(?:com|org|net)"
+  ],
+  "categories": [
+    {
+      "id": "CREDENTIALS_SECRETS",
+      "label": "Credentials & Secrets",
+      "description": "Anything that grants access: keys, tokens, passwords, private keys, connection strings.",
+      "patterns": [
+        {"name": "private key", "regex": "-----BEGIN [A-Z ]*PRIVATE KEY-----", "severity": "critical"},
+        {"name": "provider token", "regex": "\\b(?:sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{36}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,})\\b", "severity": "critical"},
+        {"name": "credential assignment", "regex": "(?i)\\b(?:password|passwd|secret|api[_-]?key|token)\\b\\s*[:=]\\s*[^\\s,;]{4,}", "severity": "critical"}
+      ]
+    },
+    {
+      "id": "FINANCIAL",
+      "label": "Financial",
+      "description": "Payment cards, bank accounts, tax IDs, salary or compensation, account balances.",
+      "patterns": [
+        {"name": "payment card", "regex": "(?<!\\d)(?:\\d[ -]?){12,18}\\d(?!\\d)", "validate": "luhn", "severity": "critical"}
+      ]
+    },
+    {
+      "id": "PERSONAL_IDENTITY",
+      "label": "Personal Identity",
+      "description": "Who a person is: full names, government IDs, date of birth, photos or biometrics, age combined with place.",
+      "patterns": [
+        {"name": "government ID (SSN-style)", "regex": "(?<!\\d)(?!000|666|9\\d\\d)\\d{3}[- ](?!00)\\d{2}[- ](?!0000)\\d{4}(?!\\d)", "severity": "critical"},
+        {"name": "date of birth", "regex": "(?i)\\b(?:dob|date of birth|born(?: on)?)\\b[:\\s]+[\\w/ ,-]{6,20}", "severity": "high"}
+      ]
+    },
+    {
+      "id": "ONLINE_PRESENCE",
+      "label": "Online Presence",
+      "description": "Profile URLs, social handles, personal websites, usernames that point to a person.",
+      "patterns": [
+        {"name": "social profile URL", "regex": "(?i)(?:https?://)?(?:[\\w-]+\\.)?(?:linkedin|github|twitter|x|facebook|instagram|tiktok|youtube)\\.com/[^\\s)>\\]\"'<,;]*[^\\s)>\\]\"'<,;.:!?]", "severity": "medium"},
+        {"name": "website URL", "regex": "(?i)(?:https?://|www\\.)[^\\s)>\\]\"'<,;]*[^\\s)>\\]\"'<,;.:!?]", "severity": "low"},
+        {"name": "social handle", "regex": "(?<![\\w@])@[A-Za-z0-9_]{3,15}\\b", "severity": "low"}
+      ]
+    },
+    {
+      "id": "CONTACT",
+      "label": "Contact Details",
+      "description": "Ways to reach a person: email, phone, postal address.",
+      "patterns": [
+        {"name": "email address", "regex": "[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}", "severity": "high"},
+        {"name": "phone number", "regex": "(?<![\\w-])(?:\\+?\\d{1,3}[\\s.-]?)?(?:\\(\\d{3}\\)\\s?|\\d{3}[\\s.-])\\d{3}[\\s.-]\\d{4}(?![\\w-])", "severity": "high"}
+      ]
+    },
+    {
+      "id": "SYSTEM_INFRA",
+      "label": "Systems & Infrastructure",
+      "description": "Internal hosts, IP addresses, file paths that expose usernames, database or cluster names.",
+      "patterns": [
+        {"name": "IP address", "regex": "(?<![\\d.])(?:\\d{1,3}\\.){3}\\d{1,3}(?![\\d.])", "validate": "ipv4", "severity": "medium"},
+        {"name": "internal hostname", "regex": "\\b[\\w-]+(?:\\.[\\w-]+)*\\.(?:internal|corp|local|lan|intranet)\\b", "severity": "medium"},
+        {"name": "user home path", "regex": "(?:/Users/|/home/|C:\\\\Users\\\\)[^/\\\\\\s]+", "severity": "medium"}
+      ]
+    },
+    {
+      "id": "ORGANIZATION",
+      "label": "Organization & Confidential Business",
+      "description": "Employer, client, or partner names; internal project codenames; unreleased products; non-public metrics or strategy.",
+      "patterns": []
+    },
+    {
+      "id": "PROTECTED_ATTRIBUTES",
+      "label": "Protected & Sensitive Attributes",
+      "description": "Health, legal or immigration status, religion, politics, sexual orientation, ethnicity, union membership, criminal history.",
+      "patterns": []
+    }
+  ]
+}

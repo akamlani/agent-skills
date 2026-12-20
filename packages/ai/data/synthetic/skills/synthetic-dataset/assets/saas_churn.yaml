@@ -1,0 +1,53 @@
+# Entity snapshot: one row per customer account. Binary target (churned); numeric drivers,
+# a leakage column, and the usual hygiene issues. Good template for any "who will leave/convert/default" task.
+name: saas_churn
+seed: 7
+rows: 5000
+
+target:
+  column: churned
+  kind: binary
+  rate: 0.14
+  effects:
+    plan: {starter: 0.6, team: 0.0, business: -0.5, enterprise: -0.9}
+  slopes:
+    tenure_months: -0.7
+
+columns:
+  - {name: customer_id, kind: id, prefix: "CUS-", start: 10000}
+  - {name: signup_date, kind: datetime, anchor: 2026-09-30, minus_days: tenure_months, unit_days: 30.4, floor: D}
+  - {name: plan, kind: category, values: [starter, team, business, enterprise], weights: [0.45, 0.30, 0.18, 0.07]}
+  - {name: region, kind: category, values: [NA, EMEA, APAC, LATAM], weights: [0.45, 0.28, 0.20, 0.07]}
+  - {name: tenure_months, kind: numeric, dist: gamma, params: {shape: 2.2, scale: 9}, clip: [1, 42], round: 0}
+  - name: seats
+    kind: numeric
+    dist: lognormal
+    by: plan
+    params: {sigma: 0.5}
+    params_by: {starter: {mean: 0.8}, team: {mean: 2.0}, business: {mean: 3.2}, enterprise: {mean: 4.6}}
+    round: 0
+    clip: [1, 5000]
+  - name: mrr
+    kind: derived
+    expr: "seats * 12"
+  - name: logins_30d
+    kind: numeric
+    dist: poisson
+    by: churned
+    params_by: {"0": {lam: 22}, "1": {lam: 7}}
+  - name: support_tickets_90d
+    kind: numeric
+    dist: poisson
+    by: churned
+    params_by: {"0": {lam: 1.5}, "1": {lam: 3.5}}
+  - {name: nps, kind: numeric, dist: integer, by: churned, params_by: {"0": {low: 5, high: 10}, "1": {low: 0, high: 8}}}
+  - {name: contact_email, kind: email, users: 4000, domains: 40, tags: [pii]}
+  - {name: churned, kind: target}
+
+issues:
+  - {type: leakage_column, name: cancellation_reason, source: churned, choices: {"0": [none], "1": [price, competitor, missing_feature, support_quality]}}
+  - {type: nulls, column: nps, rate: 0.35}
+  - {type: outliers, column: seats, count: 10, factor: [20, 60]}
+  - {type: label_variants, column: plan, rate: 0.05}
+  - {type: placeholders, column: region, values: [unknown, "N/A"], count: 60}
+  - {type: duplicates, rate: 0.02}

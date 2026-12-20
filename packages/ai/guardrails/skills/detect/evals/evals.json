@@ -1,0 +1,25 @@
+{
+  "skill_name": "detect",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Is this safe to post publicly? Jane Doe, jane.doe@gmail.com, (917) 555-3321. Worked at Acme Widgets on Project Falcon; salary $185,000. password = hunter2hunter2",
+      "expected_output": "Verdict Not safe; Critical credential, High email/phone/name, Medium employer, codename and salary found by judgment; all values masked; one fix per row.",
+      "assertions": [
+        "Verdict line comes first",
+        "Organization and salary findings appear even though no pattern matches them",
+        "No unmasked sensitive value appears in the report"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Check my resume before I send it to a recruiter. My email and phone are supposed to be on it.",
+      "expected_output": "User's own contact details listed as accepted, not as violations; other findings adjusted for an employer audience.",
+      "assertions": [
+        "Accepted exceptions are listed separately",
+        "Severity reflects the employer audience",
+        "Content is not modified"
+      ]
+    }
+  ]
+}

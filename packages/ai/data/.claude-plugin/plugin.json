@@ -1,0 +1,26 @@
+{
+    "name": "data",
+    "version": "0.0.1",
+    "description": "Data tools: connectors for exporting external sources (e.g. meeting transcripts) to local files, and synthetic dataset generation.",
+    "author": {
+        "name": "Ari Kamlani",
+        "email": "akamlani@gmail.com",
+        "url": "https://www.arikamlani.com"
+    },
+    "keywords": [
+        "data",
+        "connectors",
+        "granola",
+        "transcripts",
+        "export",
+        "synthetic",
+        "test-data"
+    ],
+    "homepage": "https://www.arikamlani.com",
+    "repository": "https://github.com/akamlani/agent-skills",
+    "license": "Apache-2.0",
+    "skills": [
+        "./connectors/skills",
+        "./synthetic/skills"
+    ]
+}

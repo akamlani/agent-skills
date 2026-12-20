@@ -1,0 +1,37 @@
+{
+  "skill_name": "cheatsheet",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Make a cheatsheet PDF from https://mirror-feeling-d80.notion.site/Workflow-And-Agents-17e808527b1780d792a0d934ce62bee6",
+      "expected_output": "Notion page ingested via to_markdown.py; default layout: quadrant cards, 4 per page, 2 per row, one page set per category; oversize cards become titled continuation cards; verify_pdf reports PASS with all images present.",
+      "assertions": [
+        "Uses the Notion handler instead of giving up on the empty fetch",
+        "Defaults to slides layout with 4 numbered cards per page, 2 per row, without being asked",
+        "Splits oversize cards into (k/n) continuation cards instead of shrinking text below legibility",
+        "verify_pdf.py shows missing 0 and images match",
+        "Does not downscale or drop images"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Turn this notebook into a 1-page executive summary cheatsheet (analysis.ipynb).",
+      "expected_output": "Executive layout with a curated selection; omitted topics listed in the reply; plot outputs kept as images; verification run against the executive Markdown.",
+      "assertions": [
+        "Selects essentials rather than rendering everything",
+        "Lists what was omitted and offers the full version",
+        "Renders on exactly 1 page or reports the shortfall"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Make 6-per-page cheatsheet pages from deck.pptx, one page set per section.",
+      "expected_output": "One card per slide grouped by deck section; slides layout with --per-page 6 (3 per row in the default landscape).",
+      "assertions": [
+        "Uses --per-page 6",
+        "Speaker notes and slide images are preserved",
+        "Categories start new pages"
+      ]
+    }
+  ]
+}
