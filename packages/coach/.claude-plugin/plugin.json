@@ -1,0 +1,22 @@
+{
+    "name": "coach",
+    "version": "0.0.1",
+    "description": "Coaching tools for communication and personal effectiveness, starting with storytelling.",
+    "author": {
+        "name": "Ari Kamlani",
+        "email": "akamlani@gmail.com",
+        "url": "https://www.arikamlani.com"
+    },
+    "keywords": [
+        "coaching",
+        "storytelling",
+        "communication",
+        "leadership"
+    ],
+    "homepage": "https://www.arikamlani.com",
+    "repository": "https://github.com/akamlani/agent-skills",
+    "license": "Apache-2.0",
+    "skills": [
+        "./storytelling/skills"
+    ]
+}

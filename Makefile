@@ -98,7 +98,7 @@ list_skills:
 		printf '%-24s %s\n' "$$(sed -n 's/^name: *//p' "$$f" | head -1)" "$$(dirname "$$f")"; \
 	done
 
-# usage: make validate_skill SKILL=packages/data/synthetic/skills/synthetic-dataset
+# usage: make validate_skill SKILL=packages/ai/data/synthetic/skills/synthetic-dataset
 validate_skill:
 	@test -n "$(SKILL)" || { echo "Usage: make validate_skill SKILL=<path-to-skill-directory>"; exit 1; }
 	@echo "Validating skill $(SKILL)..."

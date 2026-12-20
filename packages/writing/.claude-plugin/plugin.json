@@ -1,0 +1,23 @@
+{
+    "name": "writing",
+    "version": "0.0.1",
+    "description": "Writing and document tools: convert any source into a downloadable PDF cheatsheet.",
+    "author": {
+        "name": "Ari Kamlani",
+        "email": "akamlani@gmail.com",
+        "url": "https://www.arikamlani.com"
+    },
+    "keywords": [
+        "writing",
+        "cheatsheet",
+        "pdf",
+        "documents",
+        "summary"
+    ],
+    "homepage": "https://www.arikamlani.com",
+    "repository": "https://github.com/akamlani/agent-skills",
+    "license": "Apache-2.0",
+    "skills": [
+        "./skills"
+    ]
+}

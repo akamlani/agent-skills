@@ -1,0 +1,24 @@
+{
+  "skill_name": "ats-keywords",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Gather ATS keywords for this posting: Principal Data Scientist. Requirements: experience with retrieval-augmented generation (RAG), LLM evaluation, and MLOps. Preferred: MLflow, Kubernetes, A/B testing.",
+      "expected_output": "Categorized keyword list using exact JD phrases; RAG and retrieval-augmented generation both present because the JD names both; required vs preferred flagged; no invented terms.",
+      "assertions": [
+        "Uses exact phrases from the posting",
+        "Flags required and preferred terms",
+        "Does not add terms absent from the posting"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Here is a job link: https://jobs.workable.com/view/example-role (page returns an empty shell).",
+      "expected_output": "Attempts one aggregator search; if the title cannot be confirmed, stops and asks for pasted text instead of scoring an assumed title.",
+      "assertions": [
+        "Does not produce a keyword list for an unconfirmed title",
+        "Asks for pasted JD text or an image"
+      ]
+    }
+  ]
+}

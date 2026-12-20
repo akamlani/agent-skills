@@ -23,6 +23,7 @@ Ask the user to clarify any information needed before authoring:
    - Use local directives (HTML comments, e.g. `<!-- backgroundColor: black -->` or `<!-- _class: lead -->`) to override front-matter per-slide.
    - See `references/marp-syntax.md` for the full directive/syntax reference (backgrounds, split layouts, math, code blocks, custom theme CSS).
    - Use `references/starter-deck.md` as a structural template for a new deck.
+   - **For a slide that needs a diagram**: use the `diagramming` skill and export the result to SVG or PNG saved next to the deck, then embed it as an image (`![w:700](diagram.svg)`) — Marp does not render Mermaid code fences. Keep it to about eight nodes with large labels so it stays legible when projected, and split a bigger flow across slides. The export runs the Mermaid CLI through `npx` and downloads a headless browser on first use, so confirm with the user before running it; if Node isn't available, say so rather than installing anything.
    - **For a fixed/portrait/one-pager size**: set `@page { size: <W> <H>; margin: 0; }` AND `section { width: <W>; height: <H>; }` together in a `<style>` block — see "Custom page sizes / portrait orientation" in `references/marp-syntax.md`. Setting only `section` silently produces a PDF at the wrong (default landscape) physical page size.
 3. Save the authored deck to `stores/artifact-lib/projects/{project_name}/{deck_name}.md`.
 4. Render the deck to the requested output format using the Bash tool:
@@ -43,4 +44,5 @@ Ask the user to clarify any information needed before authoring:
 - [ ] Slides are separated by `---` on its own line (not inside code fences)
 - [ ] Requested output format was rendered and the output file was confirmed to exist
 - [ ] For a fixed/portrait/one-pager size: `@page` and `section` dimensions were set together, and the rendered PDF's actual page count/dimensions were checked and match what was requested
+- [ ] Any diagram is embedded as an exported image (not a raw Mermaid fence) and is legible at slide size
 - [ ] For dense/fixed-size content: every authored heading/section is present in the rendered output (nothing silently clipped), and body text is no smaller than 9px (7px for footnotes) — content was cut rather than shrunk further if it didn't fit

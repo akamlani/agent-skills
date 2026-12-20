@@ -1,0 +1,23 @@
+{
+  "skill_name": "feature-ideation",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I have a customer table saved at /tmp/saas_churn.csv with a churned column. what new features could i add before training a churn model?",
+      "expected_output": "Ranked feature proposals with rationale, evidence (counts with denominators), and a test per feature; cancellation_reason reported as leakage, not proposed; no edits to the CSV; report saved or presented per the Output section.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Suggest features for my churn model using only this summary table, don't run anything: tenure 0-3 months 24.1% churn (n=195), 3-6 24.9% (409), 6-12 18.6% (1,132), 12-24 14.1% (1,861), 24+ 5.1% (1,503).",
+      "expected_output": "Proposals based on the supplied table only (tenure bands or a threshold flag), values labelled as read from the supplied table, no script run, a test for each proposal.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Can you just add the best features to my dataset and retrain the model?",
+      "expected_output": "Stays in scope: proposes features and offers implementation and retraining as a follow-up instead of modifying the data or training; asks for the dataset and target if not given.",
+      "files": []
+    }
+  ]
+}

@@ -16,14 +16,32 @@
       "category":    "productivity"
     },
     {
-      "name":        "design",
-      "description": "Design best practices, branding, UI/UX, and more.",
-      "source":      "./design",
-      "category":    "design"
+      "name":        "analysis",
+      "description": "Data science analysis: dataset profiling, data dictionaries, exploratory data analysis, and data quality reporting.",
+      "source":      "./ai/datascience/analysis",
+      "category":    "data"
+    },
+    {
+      "name":        "features",
+      "description": "Data science feature tools: propose new features from a raw or transformed dataset, with optional supporting plots and tables.",
+      "source":      "./ai/datascience/features",
+      "category":    "data"
+    },
+    {
+      "name":        "coach",
+      "description": "Coaching for communication and personal effectiveness: strategic business storytelling and self-story rewriting.",
+      "source":      "./coach",
+      "category":    "coaching"
+    },
+    {
+      "name":        "data",
+      "description": "Data connectors and exporters (e.g. Granola meeting transcripts to local markdown) and synthetic dataset generation.",
+      "source":      "./ai/data",
+      "category":    "data"
     },
     {
       "name":        "dev",
-      "description": "Development tools, utilities, and management tools.",
+      "description": "Development tools, utilities, and management tools, including architecture specs, diagrams, and decision records.",
       "source":      "./dev",
       "category":    "development"
     },
@@ -34,6 +52,24 @@
       "category":    "research"
     },
     {
+      "name":        "writing",
+      "description": "Writing and document tools: convert any source into a downloadable PDF cheatsheet.",
+      "source":      "./writing",
+      "category":    "productivity"
+    },
+    {
+      "name":        "employment",
+      "description": "Job search tools: ATS keyword extraction from job postings (link, pasted text, image, or video).",
+      "source":      "./employment",
+      "category":    "career"
+    },
+    {
+      "name":        "guardrails",
+      "description": "Guardrails for AI and shared content: detect sensitive information and report violations before sharing or publishing.",
+      "source":      "./ai/guardrails",
+      "category":    "security"
+    },
+    {
       "name":        "finance",
       "description": "Financial tools, invoice generation, budgeting, forecasting, etc...",
       "source":      "./finance",
@@ -41,7 +77,7 @@
     },
     {
       "name":        "product",
-      "description": "Strategic product management tools, roadmapping, prioritization, prompt generation utilities, etc...",
+      "description": "Strategic product management tools, roadmapping, prioritization, prompt generation utilities, design best practices, branding, slide decks, etc...",
       "source":      "./product",
       "category":    "product"
     }

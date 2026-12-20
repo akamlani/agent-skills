@@ -1,0 +1,23 @@
+{
+  "skill_name": "synthetic-dataset",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I need a fake SaaS customer churn CSV, about 5k customers, to test my data profiler. Put in a leaky column and some missing NPS scores so I can see if it catches them.",
+      "expected_output": "CSV plus ground_truth.md listing a leakage column and nulls; seed recorded; report states the data is synthetic.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "make me a mock card-transactions dataset for a fraud model demo, 20,000 rows, fraud should be rare (~1%). no messy data please, keep it clean",
+      "expected_output": "Clean dataset with ~200 positives, zero issues listed in ground_truth.md, seed recorded.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Can you generate a store-by-SKU daily demand dataset for 3 months with a few missing days and some outlier spikes? I want to check my forecasting pipeline handles gaps.",
+      "expected_output": "Grid-mode dataset (entities x days) with missing-day and outlier issues listed in ground_truth.md with realised counts.",
+      "files": []
+    }
+  ]
+}
