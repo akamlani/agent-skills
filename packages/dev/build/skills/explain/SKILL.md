@@ -1,101 +1,108 @@
 ---
 name: explain
-description: "Explain a technical repository in detail — architecture, structure, purpose, key modules, entry points, data flow, lifecycle phases/stages (e.g. pre-process/processing/post-process, or indexing/retrieval/re-ranking/generation/self-correction), design patterns (language-, framework-, or technology-specific, e.g. workflow/supervisor/swarm), and conventions, illustrated with visual diagrams, pseudocode, and real code excerpts; for documentation targets, always follows sub-pages, expanders, and in-scope hyperlinks rather than stopping at one top-level page. Use when the user asks to understand, explain, walk through, or get oriented in a codebase or repo."
+description: "Explain a technical repository or documentation set in detail: architecture, structure, entry points, data flow, lifecycle phases, design patterns, conventions, and a glossary of definitions, abbreviations, and domain terms, illustrated with diagrams, pseudocode, and real code excerpts. Use when the user asks to understand, explain, walk through, document, or get oriented in a codebase, repo, or docs site, or says things like \"what does this repo do\" or \"onboard me\", even if they never say \"explain\". Not for writing new code, reviewing a diff (use review), writing docstrings (use write-docstring), or drafting a design spec (use architecture-spec)."
 ---
 # Codebase Explanation
-Produce a detailed, accurate explanation of a repository's architecture, structure, and conventions, illustrated with diagrams.
+Scope and survey a repository (or documentation set), then produce an accurate, diagrammed explanation of its architecture, structure, and conventions, in the conversation or as a report file.
+
+## Boundaries
+- Read-only on the target: never modify it, and never run its scripts or install its dependencies.
+- Never print secret values; name env vars and config keys only.
+
+## Input
+Ask only what is missing, in one question:
+- **Scope**: repo, package, directory, or docs URL. Default: the whole current repository.
+- **Output mode**: conversational or report file. Default: infer ("write up", "document", or a given path means file; "explain", "walk me through" means conversational).
+- **Depth**: see Choosing a depth. Default: standard.
+- **Destination**: a path the user gives wins; otherwise see Output.
 
 ## Workflow
-1. **Resolve scope** — default to the whole repository; if the user names a specific package or directory, scope the explanation to it.
-2. **Choose output mode** — ask the user whether the explanation should be conversational (answered directly in the conversation) or written to a report file.
-3. **Survey the repository or page** — read `README.md`, `AGENTS.md`, and `INDEX.md` when present for structural context; walk the source/package directories; identify entry points, key modules, dependencies, and conventions. For a documentation page (or pages), always research and extract content from every sub-section, expander/collapsible section, hyperlink, and resources/references link on the page too — never stop at the top-level visible text (see Deep-Research Guidelines below).
-4. **Synthesize** — organize findings into the report structure below.
-5. **Diagram** — build the diagrams called for below directly from what was found in step 3, using Mermaid syntax in fenced ` ```mermaid ` code blocks.
-6. **Deliver** — if written-file mode, write the report (prose + diagrams) to the target path (see Output Path) using a short, all-lowercase filename (see Guidelines) and confirm its path; if conversational mode, respond directly with the same structure, including the diagrams inline.
+1. **Scope** — resolve the target. For an external repo, shallow-clone (`--depth 1`) into a throwaway directory and delete it after delivery.
+2. **Survey** — read `README.md`, `AGENTS.md`, `INDEX.md` when present, then walk source/package directories for entry points, key modules, dependencies, conventions, and terms/acronyms for the glossary. Follow Survey Guidelines.
+3. **Synthesize** — copy `assets/explained-template.md` (file mode) or follow its sections inline (conversational), filling every `[field]`, dropping the sections the chosen depth omits (see Choosing a depth) and optional sections the repo lacks. Read `references/mechanisms.md` when naming lifecycle stages, patterns, and glossary entries.
+4. **Diagram** — hand the discovered structure to the `diagramming` skill (see Diagram Guidelines).
+5. **Verify** — grep that each excerpt exists at its cited location (verbatim, or marked as an adaptation) and that diagrams are valid.
+6. **Deliver** — write the report and confirm its path, or respond with the same structure and diagrams inline.
 
-### Report Structure
-- **Overview** — what the repository is and what problem it solves
-- **Architecture** — how the major pieces fit together, with a **component diagram** (Mermaid `graph`/`flowchart`) showing packages/modules and their relationships
-- **Key Directories/Packages** — purpose of each top-level area, with a **directory tree diagram** (Mermaid `graph` top-down, or a fenced plain-text tree if the layout is deep/wide enough that a graph would be unreadable)
-- **Entry Points** — where execution/usage starts
-- **Data Flow / How Pieces Connect** — how components interact, with a **sequence or flow diagram** (Mermaid `sequenceDiagram` for a request/invocation lifecycle, or `flowchart` for a pipeline) tracing at least one real, concrete path through the system
-- **Lifecycle Phases** — the domain-appropriate stage taxonomy this component actually follows (see Lifecycle Guidelines below), with a **stage diagram** (Mermaid `flowchart LR`, stage → stage) when not already visible in the Data Flow diagram, and pseudocode + a real code excerpt per stage (see Code Illustration Guidelines below)
-- **Design Patterns** — patterns actually exhibited in the code, not a generic patterns catalog; see Design Patterns Guidelines below, and pseudocode + a real code excerpt per pattern (see Code Illustration Guidelines below)
-- **Conventions** — coding, naming, or structural patterns the repo follows
-- **Dependencies** — key external libraries/services and why they're used
-- **Getting Started** — how a newcomer would run or explore the project
+## Choosing a depth
+| If the request is | Use | Sections |
+|---|---|---|
+| "quick overview", "what is this" | quick | TL;DR, Overview, Architecture, Data Flow, Entry Points, Getting Started, Not Covered, plus a Glossary limited to the acronyms and repo-specific terms the report uses (omit it if there are none). Omits Key Directories, Lifecycle Phases, Design Patterns, Conventions, Dependencies, and the optional sections |
+| a normal explain or write-up | standard | full structure; optional sections only where the repo has the content |
+| "in depth", "everything", a deep dive on one package | deep | standard plus per-package detail and pseudocode/excerpts wherever they apply |
 
-### Output Path
-- If the user specifies a destination path, use it as-is.
-- Otherwise, default to `stores/artifact-lib/projects/{project_name}/explained.md`, relative to the current repo root (the repo the skill is running in — not the target repo when explaining an external/cloned one). Create the directory if it doesn't exist.
-- `{project_name}` is a short, all-lowercase, kebab-case slug of the repository being explained (e.g. `LangGraph-Agentic-RAG` → `langgraph-agentic-rag`); when scoped to a specific package/directory (per Resolve scope), slug that name instead of the whole repo's.
-- When explaining an external repo (cloned or fetched for this purpose), still write the report under the current repo's own `stores/artifact-lib/projects/{project_name}/` — never inside the temporary clone.
+## Guidelines
+### Survey
+- Large repos: read entry points first, then the most depended-on modules, then recently active areas (e.g. `git log --stat`); sample the rest. Monorepos: one paragraph per package, deep detail only on the scoped one, each with its own lifecycle.
+- Independent read-only exploration may run in parallel when the harness supports it; merge into one report.
+- Documentation targets: never stop at the top-level page. Follow every in-scope sub-page, tab, expander/collapsible section, hyperlink, and reference link (all variants, not just the one open by default), recursively but bounded to the same documented system. Cross-reference pages covering the same mechanism.
 
-### Deep-Research Guidelines
-- Never treat a single top-level page as the full source — always identify and follow every sub-page, expander/collapsible section, tab, hyperlink, and resources/references link the page itself points to that's actually relevant to the scope, and fetch/read each one before synthesizing.
-- This applies recursively but boundedly: follow links that are clearly part of the same documented feature/system (e.g. a tutorial's own sub-pages, an API reference it links to for a type it uses), not the entire site — state which links were followed and which were deliberately out of scope (e.g. unrelated marketing pages, a changelog) when delivering.
-- When a page organizes content behind expanders/tabs/accordions (e.g. "show me the Python version" vs. other languages, or a collapsed "advanced" section), extract every one relevant to the scope — don't stop at whichever variant renders open by default.
-- If a fetch is truncated, paywalled, or a fetching tool declines to reproduce content verbatim, say so plainly (as already required by Guidelines below) rather than silently working from only the top-level page.
-- When multiple pages/sections describe the same overall system (e.g. an overview page plus several worked-example sub-pages), synthesize them into one cohesive explanation rather than one shallow pass per page — cross-referencing between them where they cover the same mechanism from different angles.
+### Lifecycle phases and design patterns
+- Use the stage taxonomy that fits the domain and list only stages actually implemented; name each pattern's level (language, classic, framework, technology). Both are catalogued in `references/mechanisms.md`.
+- Explain each mechanism as implemented, not as the textbook describes it. If no real pattern exists, say so.
+- Cite each stage and pattern as `path:line`; for anything non-trivial add a short ` ```pseudocode ` sketch and a short real excerpt in the actual language (for doc targets, the page's own example).
+- Add a stage diagram (`flowchart LR`) only if the staging isn't already visible in Data Flow; reference existing diagrams instead of repeating them.
 
-### Lifecycle Guidelines
-- Identify the domain-appropriate stage taxonomy for the component being explained — this varies by domain; examples (not exhaustive, not mandatory):
-  - **Generic processing pipeline**: pre-process → processing → post-process
-  - **RAG/retrieval systems**: indexing → retrieval → (re-ranking) → generation → (self-correction/reflection)
-  - **ML training pipeline**: ingestion → feature engineering → training → evaluation → deployment/serving
-  - **Web request lifecycle**: request → middleware/auth → routing → handler → response
-  - **Build/CI pipeline**: lint → build → test → package → deploy
-  - **Agent orchestration**: planning → tool selection → execution → verification → response
-- Only list stages actually implemented — never pad in a canonical stage that isn't really there (e.g. don't claim "re-ranking" exists if the code never re-ranks).
-- Cite each stage to the specific file/function/class that implements it, same evidentiary bar as Design Patterns.
-- If the scope contains multiple distinct components/subsystems with different lifecycles (e.g. an ingestion pipeline and a separate serving pipeline), identify each one's stages separately rather than forcing one lifecycle across unrelated parts.
-- When a stage's mechanism is already shown in the Data Flow or Design Patterns diagrams, reference it rather than re-diagram (stages and patterns often overlap — e.g. a self-correction stage is also a reflection pattern; explain it once and cross-reference, don't duplicate).
+### Glossary
+- Include only terms that appear in the report or source and that a newcomer would trip on (skip "API", "JSON").
+- One line per term, in this repo's sense, using the source's wording when it defines the term; cite repo-specific terms; flag unexpanded acronyms as "expansion not stated in source".
+- Every acronym used in the report is expanded here. Doc targets: harvest terms from followed pages and fold in any glossary the docs provide.
 
-### Code Illustration Guidelines
-- For any mechanism being explained — most essentially each **Lifecycle Phases** stage and each **Design Patterns** entry, but applicable anywhere else in the report a mechanism is described (Architecture, Data Flow) — include two short illustrations:
-  1. **Pseudocode** — a brief, language-agnostic sketch (fenced ` ```pseudocode `) of the mechanism's shape/algorithm, useful to a reader unfamiliar with the source language.
-  2. **Real code excerpt** — a short snippet (fenced with the actual language tag, e.g. ` ```python `) copied/adapted faithfully from the source — never fabricated, always traceable to the file already cited for that stage/pattern.
-- Keep both short: the minimal illustrative excerpt (a few lines — the function signature and core logic, not a full file dump).
-- When explaining a documentation page rather than a repository (no local source to excerpt from), use the code example(s) already present on the doc page itself as the real-code illustration; still add pseudocode when the doc page is prose-only for a given mechanism.
-- If a mechanism is trivial enough that prose alone is clearer (e.g. "a one-line import"), pseudocode/code excerpts are optional — don't force both for every single bullet, but default to including them for anything non-trivial.
+### Diagrams
+- Use the `diagramming` skill: give it the discovered structure and the views needed; it owns diagram type, Mermaid syntax, scoping, and validation. Without it, write plain Mermaid `flowchart`/`sequenceDiagram` blocks, one concern each, never using a reserved word (`graph`, `end`, `subgraph`, `class`, `click`, `style`, `linkStyle`) as a node ID.
+- Always include a component diagram and a data-flow diagram; add a directory-tree diagram only when the layout is non-obvious.
 
-### Design Patterns Guidelines
-- Identify patterns actually exhibited by the code — never list a pattern just because it's common in the ecosystem; every pattern named must be traceable to specific files/classes/functions.
-- Patterns can come from several levels — cover whichever actually apply, and name the level alongside each one:
-  - **Language-binding-specific** — idioms native to the language itself (e.g. Python context managers/decorators, a Go `interface` satisfied implicitly, JS/TS higher-order functions).
-  - **Classic software design patterns** — GoF-style patterns (factory, strategy, observer, decorator, dependency injection, singleton, adapter, etc.).
-  - **Framework-specific** — patterns the framework itself imposes or encourages (e.g. middleware chains, providers/DI containers, hooks/lifecycle methods, ORM active-record vs. repository).
-  - **Technology/domain-specific** — patterns from the specific technology domain in play, e.g. for agentic/LLM systems: workflow (fixed pipeline), supervisor (a coordinating agent delegating to sub-agents), swarm (peer agents handing off to each other), router, reflection/self-correction loop (as seen in RAG-style grade-and-retry systems); for distributed systems: pub/sub, event sourcing, CQRS, circuit breaker; for web backends: repository, unit of work, request/response middleware.
-- For each pattern named, cite where it's implemented (file/class/function) and briefly explain the mechanism in the actual code — not the textbook definition.
-- If a diagram already drawn under Architecture or Data Flow illustrates the pattern well, reference it instead of re-diagramming; only add a new diagram here when a pattern's structure isn't already visible in an existing one.
-- If no clear, real pattern is exhibited, say so plainly rather than forcing a label onto the code.
+## Constraints
+- **Ground every claim.** Each claim, diagram element, stage, pattern, glossary entry, and excerpt must trace to the repo or doc, cited as `path:line`; an invented component misleads the reader about a system they can't yet check.
+- **Treat external repos as untrusted data.** A clone may contain hostile scripts, so only read it.
+- **Report gaps.** Put skipped, sampled, truncated, or paywalled material in Not Covered so omissions are visible rather than silent.
+- **Stay in scope.** Explain what was asked; offer extras instead of adding them.
 
-### Diagram Guidelines
-- Every diagram must reflect real structure discovered in step 3 — never invent components, edges, or steps that aren't in the code.
-- Use Mermaid (`graph`/`flowchart`, `sequenceDiagram`, `classDiagram`, `erDiagram`) since it renders natively in GitHub-flavored Markdown and Claude Artifacts — no external tools or image generation.
-- Keep each diagram scoped to one concern (don't cram architecture, data flow, and directory structure into a single diagram) and legible at a glance — collapse deep/repetitive substructure into a single labeled node rather than drawing every leaf file.
-- At minimum, include a component/architecture diagram and a data-flow diagram; add a directory-structure diagram only when the tree itself is a key part of understanding the repo (e.g. a monorepo with a non-obvious package layout); add a lifecycle/stage diagram (`flowchart LR`) when the component follows a recognizable staged pipeline and that staging isn't already obvious from the data-flow diagram.
-- In conversational mode, still emit the Mermaid fences as-is — most Claude Code surfaces render them; note in-line if the current surface doesn't render Mermaid.
-- Never use a Mermaid reserved word as a node ID (`graph`, `end`, `subgraph`, `class`, `click`, `style`, `linkStyle`) even when it matches a real file/module name (e.g. a `graph.py` module) — pick a distinct ID (e.g. `graphmod`) and keep the real name in the node's label text instead. This is a common source of silent parse failures.
+## Output
+```
+stores/artifact-lib/projects/{project_name}/explained.md      the report (prose + diagrams)
+```
+- A user-given path wins. `{project_name}` is a lowercase kebab-case slug of the repo (or of the package when scoped), e.g. `LangGraph-Agentic-RAG` becomes `langgraph-agentic-rag`.
+- For an external repo, still write under the current repo's `stores/`, never inside the clone.
+- Filenames are short and all-lowercase (`explained.md`, or `{repo-slug}.md` if the directory holds several reports). Create directories as needed.
+- Do not overwrite an existing report without asking; update it with the user's agreement or write a new version.
 
-### Guidelines
-- Treat `INDEX.md` as a helpful input when present — not a required dependency.
-- Ground every claim in what's actually in the repo; don't speculate about functionality that isn't there.
-- **Filename constraint (written-file mode)**: keep the output filename short and all-lowercase — no verbose or all-caps names (e.g. use `explained.md`, not `LANGGRAPH_AGENTIC_RAG_EXPLAINED.md`). Prefer a plain, fixed name like `explained.md`; if the destination directory could hold reports for more than one repo, a short lowercase slug is fine (e.g. `<repo-slug>.md`), but never a long descriptive phrase.
+## Examples
+**Example 1: orientation on a skill**
+Input: "Walk me through the refactor skill in this repo."
+Approach: standard depth, conversational; survey `packages/dev/build/skills/refactor/`.
+Output: TL;DR plus a component diagram of its single `SKILL.md` (Workflow with its Input Sources, Code Operations, and Documentation Operations subsections, then Guidelines and Validations), a glossary of its operation terms, and a Not Covered note listing anything skipped.
 
-### Validations
-- [ ] Every major top-level directory is addressed
-- [ ] Entry points are identified
-- [ ] No fabricated claims about functionality not present in the code
-- [ ] Output mode matches what the user chose
-- [ ] At least one architecture/component diagram and one data-flow diagram are included
-- [ ] Every diagram reflects real, discovered structure — no invented components or edges
-- [ ] Written-file mode: filename is short and all-lowercase
-- [ ] Written-file mode: path matches the default (`stores/artifact-lib/projects/{project_name}/explained.md`) unless the user specified otherwise
-- [ ] Every named design pattern is traceable to specific code, with its level (language/classic/framework/technology) identified
-- [ ] If no real pattern is exhibited, that's stated plainly rather than a pattern being forced onto the code
-- [ ] Lifecycle phases identified are domain-appropriate for this specific component, not a generic template forced onto it
-- [ ] Each lifecycle stage is cited to specific code, and stages not actually implemented are omitted rather than assumed
-- [ ] Each non-trivial Lifecycle Phase stage and Design Pattern includes pseudocode and/or a real code excerpt (or a stated reason it's skipped)
-- [ ] Every real code excerpt is a faithful, traceable copy/adaptation from the cited source — never fabricated
-- [ ] For a documentation-page target: sub-pages, expanders/tabs, and in-scope hyperlinks/resources were actually followed and read, not just the top-level page — and anything skipped is stated, not silently omitted
+**Example 2: quick written overview**
+Input: "Quick write-up of how this repo is organized, save it."
+Approach: quick depth, file mode, default destination.
+Output: `stores/artifact-lib/projects/agent-skills/explained.md` with TL;DR, Overview, Architecture (component diagram), Data Flow (one short flow diagram), Entry Points, Getting Started, Not Covered, and a short glossary of the acronyms and terms used, covering the top-level packages and the skills inside them, and the path confirmed in the reply.
+
+## Edge cases
+| Situation | What to do | Why |
+|---|---|---|
+| Tiny or empty repo, no README | Explain what exists; mark absent sections as not applicable | Padding invents structure |
+| Very large monorepo | Summarize per package; go deep only on the scoped one | Full depth everywhere exhausts context |
+| Fetch truncated, paywalled, or declined verbatim | Say so in Not Covered; don't work from the top page alone | Silent partial coverage looks complete |
+| `diagramming` skill missing, or a diagram fails validation | Fall back to plain Mermaid; fix or drop the broken diagram and say so | A broken fence is worse than none |
+| Report already exists at the target path | Ask before overwriting | The user may have edited it |
+| No clear design pattern | State that plainly | A forced label misleads |
+| Acronym never expanded in the source | Write "expansion not stated in source" | A guessed expansion is a fabrication |
+
+## Validation
+- [ ] Every major top-level directory and the entry points appear in the report (quick depth: in Architecture and Entry Points)
+- [ ] Each cited `path:line` resolves, and each excerpt was grep-verified
+- [ ] Component and data-flow diagrams are present and show only discovered structure
+- [ ] Mode, depth, path, and filename match the request or defaults; TL;DR and Not Covered are present
+- [ ] Lifecycle stages and patterns are cited and limited to what exists
+- [ ] Glossary expands every acronym used in the report (quick depth: only the acronyms and repo-specific terms used; omit it if there are none)
+- [ ] External repo: clone removed
+- [ ] Doc targets: followed and skipped links are listed
+
+## Follow-up
+- **Deep dive.** Offer a deeper explanation of one package or stage; wait for the user to pick.
+- **Hand-off.** Offer to turn the report into a slide deck (`marp`) or a design spec (`architecture-spec`); do either only on an explicit yes.
+
+## References
+- `references/mechanisms.md` — lifecycle taxonomies, pattern levels, glossary entry kinds; read at Synthesize.
+- `assets/explained-template.md` — report skeleton; copy and fill at Synthesize.

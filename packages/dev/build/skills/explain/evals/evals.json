@@ -1,0 +1,23 @@
+{
+  "skill_name": "explain",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I just joined and need to get oriented in this repo. Walk me through how it's laid out and how the pieces connect.",
+      "expected_output": "Conversational report with TL;DR, glossary, a component diagram and a data-flow diagram, entry points, and a Not Covered section; every claim cites path:line and every acronym is expanded.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Write up a quick explanation of packages/dev/build/skills/refactor and save it.",
+      "expected_output": "Quick-depth report (TL;DR, Overview, Architecture, Data Flow, Entry Points, Getting Started, Not Covered, plus a glossary of the acronyms and terms used) written to stores/artifact-lib/projects/refactor/explained.md; asks before overwriting if the file exists.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Review my uncommitted changes and tell me what's wrong with them.",
+      "expected_output": "The skill does not trigger: this is a diff review (use the review skill), outside the explain scope.",
+      "files": []
+    }
+  ]
+}
