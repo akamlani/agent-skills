@@ -19,7 +19,7 @@ Ask only what is missing, in one question:
 ## Workflow
 1. **Scope** — resolve the target. For an external repo, shallow-clone (`--depth 1`) into a throwaway directory and delete it after delivery.
 2. **Survey** — read `README.md`, `AGENTS.md`, `INDEX.md` when present, then walk source/package directories for entry points, key modules, dependencies, conventions, and terms/acronyms for the glossary. Follow Survey Guidelines.
-3. **Synthesize** — copy `assets/explained-template.md` (file mode) or follow its sections inline (conversational), filling every `[field]` and dropping optional sections the repo lacks. Read `references/mechanisms.md` when naming lifecycle stages, patterns, and glossary entries.
+3. **Synthesize** — copy `assets/explained-template.md` (file mode) or follow its sections inline (conversational), filling every `[field]`, dropping the sections the chosen depth omits (see Choosing a depth) and optional sections the repo lacks. Read `references/mechanisms.md` when naming lifecycle stages, patterns, and glossary entries.
 4. **Diagram** — hand the discovered structure to the `diagramming` skill (see Diagram Guidelines).
 5. **Verify** — grep that each excerpt exists at its cited location (verbatim, or marked as an adaptation) and that diagrams are valid.
 6. **Deliver** — write the report and confirm its path, or respond with the same structure and diagrams inline.
@@ -27,7 +27,7 @@ Ask only what is missing, in one question:
 ## Choosing a depth
 | If the request is | Use | Sections |
 |---|---|---|
-| "quick overview", "what is this" | quick | TL;DR, Overview, Architecture, Entry Points, Getting Started |
+| "quick overview", "what is this" | quick | TL;DR, Overview, Architecture, Data Flow, Entry Points, Getting Started, Not Covered, plus a Glossary limited to the acronyms and repo-specific terms the report uses (omit it if there are none). Omits Key Directories, Lifecycle Phases, Design Patterns, Conventions, Dependencies, and the optional sections |
 | a normal explain or write-up | standard | full structure; optional sections only where the repo has the content |
 | "in depth", "everything", a deep dive on one package | deep | standard plus per-package detail and pseudocode/excerpts wherever they apply |
 
@@ -69,14 +69,14 @@ stores/artifact-lib/projects/{project_name}/explained.md      the report (prose 
 
 ## Examples
 **Example 1: orientation on a skill**
-Input: "Walk me through the testing skill in this repo."
-Approach: standard depth, conversational; survey `packages/dev/build/skills/testing/`.
-Output: TL;DR plus a component diagram of its 48-line `SKILL.md` (sections Workflow, Choosing a test type, Principles) and its 7 files under `references/` (unit, api, e2e, integration, regression, maintenance, security), a glossary of its test-type terms, and a Not Covered note listing anything skipped.
+Input: "Walk me through the refactor skill in this repo."
+Approach: standard depth, conversational; survey `packages/dev/build/skills/refactor/`.
+Output: TL;DR plus a component diagram of its single `SKILL.md` (Workflow with its Input Sources, Code Operations, and Documentation Operations subsections, then Guidelines and Validations), a glossary of its operation terms, and a Not Covered note listing anything skipped.
 
 **Example 2: quick written overview**
 Input: "Quick write-up of how this repo is organized, save it."
 Approach: quick depth, file mode, default destination.
-Output: `stores/artifact-lib/projects/agent-skills/explained.md` with TL;DR, Overview, Architecture, Entry Points, Getting Started covering the 9 top-level packages and 22 skills, and the path confirmed in the reply.
+Output: `stores/artifact-lib/projects/agent-skills/explained.md` with TL;DR, Overview, Architecture (component diagram), Data Flow (one short flow diagram), Entry Points, Getting Started, Not Covered, and a short glossary of the acronyms and terms used, covering the top-level packages and the skills inside them, and the path confirmed in the reply.
 
 ## Edge cases
 | Situation | What to do | Why |
@@ -90,12 +90,12 @@ Output: `stores/artifact-lib/projects/agent-skills/explained.md` with TL;DR, Ove
 | Acronym never expanded in the source | Write "expansion not stated in source" | A guessed expansion is a fabrication |
 
 ## Validation
-- [ ] Every major top-level directory and the entry points appear in the report
+- [ ] Every major top-level directory and the entry points appear in the report (quick depth: in Architecture and Entry Points)
 - [ ] Each cited `path:line` resolves, and each excerpt was grep-verified
 - [ ] Component and data-flow diagrams are present and show only discovered structure
 - [ ] Mode, depth, path, and filename match the request or defaults; TL;DR and Not Covered are present
 - [ ] Lifecycle stages and patterns are cited and limited to what exists
-- [ ] Glossary expands every acronym used in the report
+- [ ] Glossary expands every acronym used in the report (quick depth: only the acronyms and repo-specific terms used; omit it if there are none)
 - [ ] External repo: clone removed
 - [ ] Doc targets: followed and skipped links are listed
 

@@ -9,8 +9,8 @@
     },
     {
       "id": 2,
-      "prompt": "Write up a quick explanation of packages/dev/build/skills/testing and save it.",
-      "expected_output": "Quick-depth report (TL;DR, Overview, Architecture, Entry Points, Getting Started) written to stores/artifact-lib/projects/testing/explained.md; asks before overwriting if the file exists.",
+      "prompt": "Write up a quick explanation of packages/dev/build/skills/refactor and save it.",
+      "expected_output": "Quick-depth report (TL;DR, Overview, Architecture, Data Flow, Entry Points, Getting Started, Not Covered, plus a glossary of the acronyms and terms used) written to stores/artifact-lib/projects/refactor/explained.md; asks before overwriting if the file exists.",
       "files": []
     },
     {
