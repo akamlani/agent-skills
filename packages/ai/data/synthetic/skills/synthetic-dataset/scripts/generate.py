@@ -429,6 +429,29 @@ class Generator(object):
         return "\n".join(lines) + "\n"
 
 
+def save_spec(src: Path, dest: Path, rows: Optional[int], seed: Optional[int]) -> None:
+    """Save the spec that produced this output, with any --rows/--seed overrides applied.
+
+    Without overrides the source is copied verbatim (comments kept); a rerun of the saved spec
+    into the same directory leaves it in place instead of copying a file onto itself.
+    """
+    same = dest.exists() and dest.resolve() == src.resolve()
+    overrides = {k: v for k, v in (("rows", rows), ("seed", seed)) if v is not None}
+    if not overrides:
+        if not same:
+            shutil.copyfile(src, dest)
+        return
+    text = src.read_text()
+    if src.suffix == ".json":
+        dest.write_text(json.dumps({**json.loads(text), **overrides}, indent=2) + "\n")
+        return
+    for key, value in overrides.items():
+        text, found = re.subn(rf"^{key}:.*$", f"{key}: {value}", text, count=1, flags=re.M)
+        if not found:
+            text = text.rstrip("\n") + f"\n{key}: {value}\n"
+    dest.write_text(text)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("spec", type=Path)
@@ -443,7 +466,7 @@ def main() -> None:
     (args.out / "data").mkdir(parents=True, exist_ok=True)
     csv = args.out / "data" / f"{gen.name}.csv"
     gen.df.to_csv(csv, index=False)
-    shutil.copyfile(args.spec, args.out / f"spec{args.spec.suffix}")
+    save_spec(args.spec, args.out / f"spec{args.spec.suffix}", rows=args.rows, seed=args.seed)
     (args.out / "ground_truth.md").write_text(gen.ground_truth())
     print(f"wrote {csv} ({len(gen.df)} rows, {gen.df.shape[1]} cols, seed {gen.seed})")
 

@@ -47,6 +47,7 @@ SAFETY_STEPS = [0.97, 0.92, 0.85, 0.78, 0.7]
 FLOW_FONT = 10.0
 LONG_CARD_CHARS = 600
 HEADING = re.compile(r"^(#{1,3})\s+(.+?)\s*#*\s*$")
+FENCE_LINE = re.compile(r"^\s{0,3}(`{3,}|~{3,})(.*)$")
 CHROME_CANDIDATES = [
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     "/Applications/Chromium.app/Contents/MacOS/Chromium",
@@ -136,11 +137,16 @@ def parse(text: str) -> Doc:
     intro: List[str] = []
     cats: List[Category] = []
     buf = intro
-    fence = False
+    fence: Optional[str] = None
     for line in text.splitlines():
-        if line.strip().startswith(("```", "~~~")):
-            fence = not fence
-        m = None if fence else HEADING.match(line)
+        f = FENCE_LINE.match(line)
+        if fence is None and f:
+            fence = f.group(1)
+        elif fence is not None and f and f.group(1)[0] == fence[0] and len(f.group(1)) >= len(fence) and not f.group(2).strip():
+            fence = None  # only a matching fence closes the block, so shorter inner fences stay code
+            buf.append(line)
+            continue
+        m = None if fence is not None else HEADING.match(line)
         level = len(m.group(1)) if m else 0
         if m and level == 1 and title is None:
             title = m.group(2)
@@ -361,6 +367,8 @@ Fragment = Tuple[Unit, int, int]
 
 def pack_card(units: List[Unit], cap: float) -> List[List[Fragment]]:
     """Group a card's units into pieces no taller than cap, splitting only oversized lists/code."""
+    if not units:
+        return [[]]  # a heading-only card still gets its own (empty) card
     pieces: List[List[Fragment]] = []
     cur: List[Fragment] = []
     used = 0.0

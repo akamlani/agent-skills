@@ -20,7 +20,7 @@ Config = Dict[str, Any]
 def luhn_ok(text: str) -> bool:
     """Return True if the digits in text pass the Luhn checksum and have card length."""
     digits = [int(c) for c in text if c.isdigit()]
-    total = sum(d * 2 - 9 if d * 2 > 9 else d * 2 if i % 2 else d for i, d in enumerate(reversed(digits)))
+    total = sum((d * 2 - 9 if d * 2 > 9 else d * 2) if i % 2 else d for i, d in enumerate(reversed(digits)))
     return 13 <= len(digits) <= 19 and total % 10 == 0
 
 

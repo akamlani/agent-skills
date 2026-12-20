@@ -40,7 +40,7 @@ Add `--with` for the source format: `pandas --with openpyxl` (CSV/Excel), `nbfor
 4. **Render**: `scripts/render_pdf.py cheatsheet.md [--layout compact|executive] [--per-page 4|6] [--portrait] [--paper a4] [--pages N]`.
    - In `slides`, Chrome measures every block and a card too tall for its quadrant is split at block or code-blank-line boundaries into continuation cards with a `2/3` counter in the header. A direct overflow check tightens the packing automatically. Read the final line: `ok`, `flowed`, or `over-target` all keep every item.
    - In `compact` and `executive`, the font shrinks until the page target is met.
-5. **Verify**: `scripts/verify_pdf.py cheatsheet.md cheatsheet.pdf [--pages <limit>]`. Require `RESULT: PASS`. Then view the pages yourself for layout problems (cards split mid-thought, large empty quadrants).
+5. **Verify**: `scripts/verify_pdf.py cheatsheet.md cheatsheet.pdf [--pages <limit>]`. Require `RESULT: PASS`; `INCONCLUSIVE` means the text passed but images could not be counted, so check them by eye. Then view the pages yourself for layout problems (cards split mid-thought, large empty quadrants).
 6. **Deliver** the PDF path with one short report: layout, pages, cards per page, font size, verification result, and anything omitted (executive) or flowed past the target.
 
 ## Rules

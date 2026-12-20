@@ -17,7 +17,7 @@ import sys
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from typing import Any, Callable, Dict, List
+from typing import Any, Callable, Dict, List, Optional
 
 CODE_LANGS = {
     ".py": "python", ".js": "javascript", ".ts": "typescript", ".tsx": "tsx", ".jsx": "jsx",
@@ -124,6 +124,9 @@ def from_docx(path: Path, assets: Assets) -> str:
     for block in doc.iter_inner_content():
         if isinstance(block, Table):
             out.append(table([[c.text for c in r.cells] for r in block.rows]))
+            for rid in block._tbl.xpath(".//a:blip/@r:embed"):  # figures arranged in table cells
+                part = doc.part.related_parts[rid]
+                out.append(assets.save(part.blob, Path(str(part.partname)).suffix))
             continue
         for rid in block._p.xpath(".//a:blip/@r:embed"):
             part = doc.part.related_parts[rid]
@@ -189,24 +192,45 @@ def from_pdf(path: Path, assets: Assets) -> str:
     return "\n\n".join(out)
 
 
+INLINE_TAGS = {"a", "abbr", "b", "br", "code", "del", "em", "i", "img", "kbd", "mark", "s", "small", "span", "strong", "sub", "sup", "u"}
+
+
 def from_html(path: Path) -> str:
     from bs4 import BeautifulSoup, Tag
     soup = BeautifulSoup(path.read_text(encoding="utf-8", errors="replace"), "html.parser")
     for t in soup(["script", "style", "nav", "footer", "noscript"]):
         t.decompose()
 
+    def inline_nodes(nodes: Any) -> str:
+        parts = []
+        for c in nodes:
+            name = getattr(c, "name", "") if isinstance(c, Tag) else ""
+            parts.append(
+                f"`{c.get_text()}`" if name == "code" else
+                f"**{c.get_text()}**" if name in {"b", "strong"} else
+                f"![{c.get('alt', '')}]({c.get('src', '')})" if name == "img" and c.get("src") else
+                f"[{inline(c)}]({c.get('href', '')})" if name == "a" else
+                inline(c) if isinstance(c, Tag) else str(c))
+        return re.sub(r"\s+", " ", "".join(parts)).strip()
+
     def inline(node: Any) -> str:
-        return re.sub(r"\s+", " ", "".join(
-            f"`{c.get_text()}`" if getattr(c, "name", "") == "code" else
-            f"**{c.get_text()}**" if getattr(c, "name", "") in {"b", "strong"} else
-            f"[{c.get_text()}]({c.get('href', '')})" if getattr(c, "name", "") == "a" else
-            inline(c) if isinstance(c, Tag) else str(c) for c in node.children)).strip()
+        return inline_nodes(node.children)
 
     def block(node: Any) -> List[str]:
         out: List[str] = []
+        loose: List[Any] = []  # text and inline tags sitting directly in a block container
+
+        def flush() -> None:
+            text = inline_nodes(loose)
+            if text:
+                out.append(text)
+            loose.clear()
+
         for c in node.children:
-            if not isinstance(c, Tag):
+            if not isinstance(c, Tag) or c.name in INLINE_TAGS:
+                loose.append(c)
                 continue
+            flush()
             n = c.name
             if re.fullmatch(r"h[1-6]", n):
                 out.append("#" * int(n[1]) + " " + inline(c))
@@ -216,12 +240,11 @@ def from_html(path: Path) -> str:
                 out += [("1. " if n == "ol" else "- ") + inline(li) for li in c.find_all("li", recursive=False)]
             elif n == "table":
                 out.append(table([[cell.get_text(" ", strip=True) for cell in tr.find_all(["th", "td"])] for tr in c.find_all("tr")]))
-            elif n == "img" and c.get("src"):
-                out.append(f"![{c.get('alt', '')}]({c['src']})")
             elif n in {"p", "blockquote", "li"}:
                 out.append(inline(c))
             else:
                 out += block(c)
+        flush()
         return [x for x in out if x]
 
     return join_blocks(block(soup.body or soup))
@@ -346,6 +369,41 @@ def from_notion(url: str, assets: Assets) -> str:
     return join_blocks([f"# {title}"] + [c for k in root.get("content", []) for c in render(k)])
 
 
+MD_IMAGE = re.compile(r"!\[([^\]]*)\]\(\s*(<[^>]+>|[^)\s]+)(\s+\"[^\"]*\")?\s*\)")
+FENCE_LINE = re.compile(r"^\s{0,3}(`{3,}|~{3,})(.*)$")
+
+
+def localize_images(text: str, src_dir: Path, assets: Assets) -> str:
+    """Copy images referenced by relative or absolute local path into the assets folder and relink them.
+
+    Needed because the output Markdown usually lives in another directory than the source.
+    Remote URLs, data: URIs, and anything inside code fences are left untouched.
+    """
+    def relink(m: Any) -> str:
+        target = m.group(2).strip("<>")
+        if re.match(r"^[a-z][a-z0-9+.-]*:", target, re.I):
+            return m.group(0)
+        path = (src_dir / urllib.parse.unquote(target)).resolve()
+        if not path.is_file():
+            print(f"warning: image not found, left as is: {target}", file=sys.stderr)
+            return m.group(0)
+        return assets.save(path.read_bytes(), path.suffix).replace("![]", f"![{m.group(1)}]", 1)
+
+    out: List[str] = []
+    fence: Optional[str] = None
+    for line in text.split("\n"):
+        f = FENCE_LINE.match(line)
+        if fence is None and f:
+            fence = f.group(1)
+        elif fence is not None:
+            if f and f.group(1)[0] == fence[0] and len(f.group(1)) >= len(fence) and not f.group(2).strip():
+                fence = None
+        else:
+            line = MD_IMAGE.sub(relink, line)
+        out.append(line)
+    return "\n".join(out)
+
+
 HANDLERS: Dict[str, Callable[..., str]] = {
     ".md": from_text, ".markdown": from_text, ".txt": from_text, ".csv": from_table, ".tsv": from_table,
     ".xlsx": from_table, ".xls": from_table, ".ipynb": from_ipynb, ".docx": from_docx, ".pptx": from_pptx,
@@ -375,6 +433,8 @@ def main() -> int:
         out = Path(a.out) if a.out else Path.cwd() / f"{src.stem}.source.md"
         assets = Assets(out.with_name(out.stem + "_assets"))
         text = handler(src, assets) if handler in NEEDS_ASSETS else handler(src)
+        if handler in (from_text, from_html):
+            text = localize_images(text, src.parent, assets)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text.rstrip() + "\n", encoding="utf-8")
     words = len(re.findall(r"\w+", text))
