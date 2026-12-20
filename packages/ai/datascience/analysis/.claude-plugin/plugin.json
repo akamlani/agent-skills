@@ -1,0 +1,22 @@
+{
+    "name": "analysis",
+    "version": "0.0.1",
+    "description": "Data science analysis tools: dataset profiling, exploratory data analysis, data quality reporting, and data dictionary (schema) creation.",
+    "author": {
+        "name": "Ari Kamlani",
+        "email": "akamlani@gmail.com",
+        "url": "https://www.arikamlani.com"
+    },
+    "keywords": [
+        "data-science",
+        "eda",
+        "profiling",
+        "data-quality",
+        "dataset",
+        "data-dictionary",
+        "schema"
+    ],
+    "homepage": "https://www.arikamlani.com",
+    "repository": "https://github.com/akamlani/agent-skills",
+    "license": "Apache-2.0"
+}
