@@ -21,4 +21,4 @@ Only perform the following sequences of Steps:
 2. The Date to be used should always be on a Friday at the end of the week
 
 ### Output Format
-- Save Files in active project: stores/artifactlib/{project_name}/{filename}
+- Save Files in active project: stores/artifact-lib/{project_name}/{filename}

@@ -4,17 +4,19 @@ Skills and configuration for AI coding agents used in AI-assisted development.
 
 ## Project Overview
 - **Package**: `agent-skills`
-- **Component Dir**: `toolkit/ai` — currently just `hooks/` (agent/link automation); skills and commands ship as `packages/` plugins (see [Skills and Commands](#skills-and-commands))
+- **Component Dir**: `toolkit/ai` — currently just `hooks/` (legacy link scripts for the old `toolkit/ai/{commands,skills}` layout); skills and commands ship as `packages/` plugins (see [Skills and Commands](#skills-and-commands))
 - **Dotfiles**: cloned into `_build/dotfiles/` (separate repository); `.vscode` and `.github` are symlinked from there
 - **Stores**: `stores/{artifact-lib,context-lib}` are symlinked from an Obsidian vault (`~/Dropbox/dev-vault/workspace`)
 
 ## Setup
 ```shell
-make install         # core setup: dotfiles, vaultspace, directory structure, symlinks
-make install_agent   # coding agent setup: creates .claude/, links skills/commands, installs plugins
-make link_agents     # re-link skills/commands into .claude/ after changes
-make verify_agents   # compare toolkit/ai vs .claude trees
-make clean           # remove build artifacts
+make install                     # core setup: dotfiles, vaultspace, directory structure, symlinks
+make install_agent               # coding agent setup: creates .claude/, installs marketplace plugins
+make install_plugin_local        # validate packages/ and install the LOCAL_PLUGINS from runtime.env
+make validate_plugin_local       # validate the packages/ marketplace and plugin manifests
+make list_skills                 # list every skill name and path, including the template
+make validate_skill SKILL=<dir>  # validate one skill against the Agent Skills spec
+make clean                       # remove build artifacts
 ```
 
 ## Key Structure

@@ -21,7 +21,7 @@ cd agent-skills
 # core setup for dotfiles, vaultspace, directory structure and symbolic links
 make install
 # coding agent specific setup and coding agent symbolic links
-make install_agents
+make install_agent
 # clean up any files
 make clean
 ```
@@ -38,7 +38,7 @@ agent-skills/
 │       ├── [<area>/]commands/<command>.md
 │       └── [<area>/]skills/<skill>/     # SKILL.md + optional scripts/ references/ assets/ evals/
 ├── templates/skill-name/              # copy to start a skill; its README is the authoring standard
-├── toolkit/ai/hooks/                  # link_agents.sh, verify_agents.sh: link skills into .claude/ and check the links
+├── toolkit/ai/hooks/                  # legacy link/verify scripts for the old toolkit/ai/{commands,skills} layout
 ├── config/runtime/runtime.env         # project config, including LOCAL_PLUGINS
 ├── docs/faq/                          # glossary and curated resources
 ├── scripts/install.sh                 # environment installer
@@ -47,7 +47,7 @@ agent-skills/
 ```
 Created locally and gitignored, not in the repo:
 - `_build/dotfiles/` — cloned dotfiles repo; `.github/` and `.vscode/` are symlinked from it by `make install`
-- `.claude/` — created by `make install_agent`; holds local settings and skill symlinks
+- `.claude/` — created by `make install_agent`; local plugins are installed into it with `make install_plugin_local`
 - `stores/` — linked from an Obsidian vault by `make install`; skill outputs go to `stores/artifact-lib/`
 
 ---

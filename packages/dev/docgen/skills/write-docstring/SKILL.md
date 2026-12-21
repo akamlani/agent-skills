@@ -18,7 +18,7 @@ Ask the user to clarify any information needed.
 
 
 ### Guidelines
-Reference `@stores/contextlib/_rules/styles/styling-python.md` for general python style conventions
+Reference `@stores/context-lib/_rules/styles/styling-python.md` for general python style conventions
 - Preserve the original indentation. Match the surrounding code style (spaces vs tabs).
 - Avoid trying to be verbose or include unnecessary information. Focus on clarity and usefulness.
 

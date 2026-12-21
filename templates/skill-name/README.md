@@ -131,5 +131,5 @@ Optional sections drop out without disturbing the order. Existing skills agree o
 - [ ] Validation items are each checkable against a real artifact
 - [ ] Registered: the package's `.claude-plugin/plugin.json` `skills` path covers it (new package: also add it to `packages/.claude-plugin/marketplace.json`)
 - [ ] `INDEX.md` regenerated with the `write-index` command so the new skill's files are listed
-- [ ] Linked into `.claude/` with `make link_agents`, then checked with `make verify_agents`
+- [ ] Validated with `make validate_skill SKILL=<dir>`; a new plugin is added to `LOCAL_PLUGINS` in `config/runtime/runtime.env` and installed with `make install_plugin_local`
 - [ ] Optional: `evals/evals.json` has 2–3 realistic prompts; run them with and without the skill before trusting it
