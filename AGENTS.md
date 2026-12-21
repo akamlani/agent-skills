@@ -18,13 +18,14 @@ make clean           # remove build artifacts
 ```
 
 ## Key Structure
-See README.md's [Directory Structure](README.md#directory-structure) for the repo layout down to plugin level, and [INDEX.md](INDEX.md) for every file — not duplicated here.
+See README.md's [Directory Structure](README.md#directory-structure) for the repo layout and plugin anatomy, and [INDEX.md](INDEX.md) for every file — not duplicated here.
 
 ## Skills and Commands
 - Skills and commands ship as plugins under `packages/<group>/<plugin>/`, registered in `packages/.claude-plugin/marketplace.json`; nothing lives under `toolkit/ai/skills/`.
 - [INDEX.md](INDEX.md) lists every skill, command, and supporting file with a one-line descriptor; regenerate it with the `write-index` command after adding, moving, or removing files.
 - Each skill's `SKILL.md` frontmatter `description` is the source of truth for what it does and when it triggers — don't restate it elsewhere.
 - `dev/architect/diagramming` is the shared diagramming skill; other skills (`explain`, `synthesize`, `architecture-spec`, `marp`, `prioritize`) call it instead of defining their own diagram rules.
+- Follow [`templates/skill-name/`](templates/skill-name/README.md) when creating or critiquing a skill: copy the directory to start one, and use its README (anatomy, frontmatter, section catalog, writing rules, finish checklist) as the standard a skill is reviewed against.
 - Keep skills harness-neutral — describe *what* to ask the user; don't name harness-specific tools (e.g. `AskUserQuestion`).
 
 ## Development Best Practices

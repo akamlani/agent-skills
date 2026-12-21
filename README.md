@@ -28,54 +28,27 @@ make clean
 
 ---
 ## Directory Structure
+Where things live. For every file with a one-line description, see [INDEX.md](INDEX.md).
 ```
 agent-skills/
-├── _build/
-│   └── dotfiles/               # cloned dotfiles repo (separate repository)
-├── .claude/
-│   ├── commands/               # symlinked
-│   └── skills/                 # symlinked
-├── .github -> _build/dotfiles/.github
-├── .vscode -> _build/dotfiles/.vscode
-├── config/
-│   └── runtime/
-│       └── runtime.env         # environment variables and project configuration
-├── docs/                       # project documentation
-├── packages/                   # Claude Code plugin packages; per-skill files in INDEX.md
-│   ├── .claude-plugin/
-│   │   └── marketplace.json    # local plugin marketplace registry
-│   ├── ai/
-│   │   ├── data/               # connectors, synthetic datasets
-│   │   ├── datascience/
-│   │   │   ├── analysis/       # dataset profiling, data dictionaries
-│   │   │   └── features/       # feature ideation
-│   │   ├── focus/              # extraction, summarization, synthesis
-│   │   └── guardrails/         # sensitive information detection
-│   ├── coach/                  # storytelling coaching
-│   ├── dev/                    # architect, build, docgen (single manifest)
-│   ├── employment/             # ATS keyword extraction
-│   ├── finance/                # invoicing
-│   ├── product/                # workflows, design, prompt generation
-│   ├── research/               # futurism, scouting
-│   └── writing/                # PDF cheatsheets
-├── scripts/
-│   └── install.sh              # environment installer
-├── stores/
-│   ├── artifact-lib/            # symlinked from obsidian vault
-│   ├── context-lib/             # symlinked from obsidian vault (rules, styles, etc...)
-├── templates/
-│   └── skill-name/             # starter layout for a new skill
-├── toolkit/
-│   └── ai/
-│       └── hooks/
-│           ├── link_agents.sh      # links skills/commands into .claude/
-│           └── verify_agents.sh    # verifies agent links are correct
-├── AGENTS.md                   # shared context for all AI coding agents
-├── INDEX.md                    # generated index of every tracked file
-├── CLAUDE.md                   # Claude agent context (references AGENTS.md)
-├── GEMINI.md                   # Gemini agent context (references AGENTS.md)
-└── Makefile                    # setup and install automation
+├── packages/                          # every skill and command, shipped as Claude Code plugins
+│   ├── .claude-plugin/marketplace.json  # registry of all plugins
+│   └── <group>/<plugin>/                # e.g. ai/guardrails, dev, writing
+│       ├── .claude-plugin/plugin.json   # manifest: which skills/commands the plugin exposes
+│       ├── [<area>/]commands/<command>.md
+│       └── [<area>/]skills/<skill>/     # SKILL.md + optional scripts/ references/ assets/ evals/
+├── templates/skill-name/              # copy to start a skill; its README is the authoring standard
+├── toolkit/ai/hooks/                  # link_agents.sh, verify_agents.sh: link skills into .claude/ and check the links
+├── config/runtime/runtime.env         # project config, including LOCAL_PLUGINS
+├── docs/faq/                          # glossary and curated resources
+├── scripts/install.sh                 # environment installer
+├── AGENTS.md                          # agent context; CLAUDE.md and GEMINI.md point here
+└── INDEX.md                           # generated file index (write-index command)
 ```
+Created locally and gitignored, not in the repo:
+- `_build/dotfiles/` — cloned dotfiles repo; `.github/` and `.vscode/` are symlinked from it by `make install`
+- `.claude/` — created by `make install_agent`; holds local settings and skill symlinks
+- `stores/` — linked from an Obsidian vault by `make install`; skill outputs go to `stores/artifact-lib/`
 
 ---
 ## Development Best Practices
