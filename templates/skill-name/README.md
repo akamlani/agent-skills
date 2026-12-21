@@ -130,6 +130,6 @@ Optional sections drop out without disturbing the order. Existing skills agree o
 - [ ] This `README.md` is deleted from the copy
 - [ ] Validation items are each checkable against a real artifact
 - [ ] Registered: the package's `.claude-plugin/plugin.json` `skills` path covers it (new package: also add it to `packages/.claude-plugin/marketplace.json`)
-- [ ] Listed in `AGENTS.md` (Skills Inventory) and in `README.md` (Directory Structure)
+- [ ] `INDEX.md` regenerated with the `write-index` command so the new skill's files are listed (`README.md` Directory Structure only changes for a new plugin)
 - [ ] Linked into `.claude/` with `make link_agents`, then checked with `make verify_agents`
 - [ ] Optional: `evals/evals.json` has 2–3 realistic prompts; run them with and without the skill before trusting it

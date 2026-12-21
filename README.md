@@ -41,73 +41,37 @@ agent-skills/
 │   └── runtime/
 │       └── runtime.env         # environment variables and project configuration
 ├── docs/                       # project documentation
-├── packages/                   # uv-agnostic Claude Code plugin packages
+├── packages/                   # Claude Code plugin packages; per-skill files in INDEX.md
 │   ├── .claude-plugin/
-│   │   └── marketplace.json        # local plugin marketplace registry
+│   │   └── marketplace.json    # local plugin marketplace registry
 │   ├── ai/
-│   │   ├── data/
-│   │   │   ├── .claude-plugin/plugin.json
-│   │   │   ├── connectors/
-│   │   │   │   └── skills/granola/
-│   │   │   └── synthetic/
-│   │   │       └── skills/synthetic-dataset/   # SKILL.md, scripts/generate.py, references/, assets/
+│   │   ├── data/               # connectors, synthetic datasets
 │   │   ├── datascience/
-│   │   │   ├── analysis/
-│   │   │   │   ├── .claude-plugin/plugin.json
-│   │   │   │   └── skills/{profiling,schema}/
-│   │   │   └── features/
-│   │   │       ├── .claude-plugin/plugin.json
-│   │   │       └── skills/feature-ideation/   # SKILL.md, scripts/feature_signal.py, references/, assets/
-│   │   ├── focus/
-│   │   │   ├── .claude-plugin/plugin.json
-│   │   │   ├── commands/search.md
-│   │   │   └── skills/{extraction,summarize,synthesize}/
-│   │   └── guardrails/
-│   │       ├── .claude-plugin/plugin.json
-│   │       └── skills/detect/              # SKILL.md, scripts/scan.py, assets/categories.json, references/
-│   ├── coach/
-│   │   ├── .claude-plugin/plugin.json
-│   │   └── storytelling/
-│   │       └── skills/{strategic-storytelling,self-story}/
-│   ├── dev/
-│   │   ├── .claude-plugin/plugin.json   # single manifest; commands/skills point into subfolders
-│   │   ├── architect/
-│   │   │   └── skills/{architecture-spec,diagramming}/
-│   │   ├── build/
-│   │   │   └── skills/{explain,refactor,review,testing}/
-│   │   ├── deploy/                      # placeholder — empty
-│   │   ├── docgen/
-│   │   │   ├── commands/write-index.md
-│   │   │   └── skills/{write-agent,write-docstring}/
-│   │   └── experiment/                  # placeholder — empty
-│   ├── employment/
-│   │   ├── .claude-plugin/plugin.json
-│   │   └── skills/ats-keywords/        # SKILL.md, scripts/keyword_candidates.py, references/, assets/
-│   ├── finance/
-│   │   ├── .claude-plugin/plugin.json
-│   │   └── skills/write-invoice/
-│   ├── product/
-│   │   ├── .claude-plugin/plugin.json
-│   │   ├── commands/prompt-gen.md
-│   │   ├── design/
-│   │   │   └── skills/{brand-guidelines,marp}/
-│   │   └── workflows/
-│   │       └── skills/{identify,prioritize}/
-│   ├── research/
-│   │   ├── .claude-plugin/plugin.json
-│   │   └── skills/{futurism,scout}/
-│   └── writing/
-│       ├── .claude-plugin/plugin.json
-│       └── skills/cheatsheet/          # SKILL.md, scripts/{to_markdown,render_pdf,verify_pdf}.py, assets/, references/
+│   │   │   ├── analysis/       # dataset profiling, data dictionaries
+│   │   │   └── features/       # feature ideation
+│   │   ├── focus/              # extraction, summarization, synthesis
+│   │   └── guardrails/         # sensitive information detection
+│   ├── coach/                  # storytelling coaching
+│   ├── dev/                    # architect, build, docgen (single manifest)
+│   ├── employment/             # ATS keyword extraction
+│   ├── finance/                # invoicing
+│   ├── product/                # workflows, design, prompt generation
+│   ├── research/               # futurism, scouting
+│   └── writing/                # PDF cheatsheets
+├── scripts/
+│   └── install.sh              # environment installer
 ├── stores/
 │   ├── artifact-lib/            # symlinked from obsidian vault
 │   ├── context-lib/             # symlinked from obsidian vault (rules, styles, etc...)
+├── templates/
+│   └── skill-name/             # starter layout for a new skill
 ├── toolkit/
 │   └── ai/
 │       └── hooks/
 │           ├── link_agents.sh      # links skills/commands into .claude/
 │           └── verify_agents.sh    # verifies agent links are correct
 ├── AGENTS.md                   # shared context for all AI coding agents
+├── INDEX.md                    # generated index of every tracked file
 ├── CLAUDE.md                   # Claude agent context (references AGENTS.md)
 ├── GEMINI.md                   # Gemini agent context (references AGENTS.md)
 └── Makefile                    # setup and install automation

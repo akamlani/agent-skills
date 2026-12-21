@@ -5,7 +5,7 @@
 ## /
 - `.env.template` — environment variable template for local configuration
 - `.gitignore` — git ignore rules for the repository
-- `AGENTS.md` — project overview, structure, setup commands, and skills inventory
+- `AGENTS.md` — project overview, setup commands, and skill authoring conventions
 - `CLAUDE.md` — Claude agent entry point; delegates to AGENTS.md
 - `GEMINI.md` — Gemini agent entry point; delegates to AGENTS.md
 - `INDEX.md` — generated reference index of tracked repository files
