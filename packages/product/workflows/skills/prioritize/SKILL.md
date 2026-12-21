@@ -53,3 +53,7 @@ Cells contain only `H`, `M`, or `L`.
 Follow the table with an **Assumptions to validate with your team** list. Make each item specific and tied to a workflow and dimension, and say what would change the score — for example, "Weekly pipeline review prep (Viability = M): assumed CRM and finance spreadsheet totals reconcile; if they routinely conflict, this drops to L." Cover the scores that rest on the thinnest evidence: data quality and access, real effort/volume figures behind Value, engineering capacity, and cross-team willingness. Keep it to the assumptions that could actually flip a score — at most 8 items; merge related ones (e.g. one item for a shared data source) rather than listing each workflow separately.
 
 Do not add a ranking, recommendations, or solution design unless the user asks; they can request a "top picks" pass as a follow-up.
+
+## Optional visual (only when asked)
+
+If the user asks for a chart, matrix, or 2x2 of the scores, use the `diagramming` skill to plot Value against Viability, with Velocity as a suffix in each workflow's label (its prioritization recipe maps H/M/L to coordinates and nudges ties apart). The table and assumptions list above are still the primary output and are always included; the visual is an addition, never a replacement. If `diagramming` isn't available, offer the visual as a follow-up rather than improvising one.

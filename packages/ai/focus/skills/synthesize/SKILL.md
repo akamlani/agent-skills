@@ -19,7 +19,7 @@ Aggregate and cross-reference multiple sources into one coherent analysis — sh
 - **Source Index** — table: source → what it covers → any maturity signal the source itself states
 - **Aggregated Best Practices/Patterns** — cross-source practices, each citing which source(s) support it; reference the companion code-illustrations file (e.g. "see `examples.md#reflection-self-correction`") rather than embedding code inline
 - **Delta / Divergences** — differences between sources, but only where two or more are genuinely comparable on a given topic (see Comparability Guidelines); explicitly say "not comparable" for sources that don't overlap enough to diff, rather than forcing one; reference the companion code-illustrations file the same way as Aggregated Best Practices
-- **Unified Flow (Composite Diagram)** — one Mermaid flowchart synthesizing the stages/mechanisms already established above into a single hypothetical combined pipeline (see Unified Flow Guidelines below); a different diagram from the source-attribution diagram in Diagram Guidelines — this one shows *sequence/flow*, not just *sourcing*
+- **Unified Flow (Composite Diagram)** — one Mermaid flowchart synthesizing the stages/mechanisms already established above into a single hypothetical combined pipeline (see Unified Flow Guidelines below); a different diagram from the optional source-attribution diagram (see Guidelines below) — this one shows *sequence/flow*, not just *sourcing*
 - **Adoption Maturity** *(when applicable)* — prototype / pilot / production, per Maturity/Gaps/Recommendations Guidelines
 - **Gaps** *(when applicable)* — open gaps across increasing complexity/maturity stages
 - **Outstanding Recommendations** *(when applicable)* — improvements still open
@@ -45,7 +45,7 @@ Aggregate and cross-reference multiple sources into one coherent analysis — sh
 - Build the composite entirely from stages/mechanisms already established in Delta/Divergences and Aggregated Best Practices — never introduce a mechanism in this diagram that wasn't already discussed in prose elsewhere in the report.
 - Every node must cite its source(s) in the label (e.g. `Validation (sqlglot)<br/>[source 4]`), so the diagram stays as traceable as the prose it's built from.
 - Only combine mechanisms that are actually compatible/composable. Multiple self-correction checkpoints at genuinely different pipeline points (e.g. one before generation, one before execution, one after a failure) can coexist in one flow since each checks something different. **True alternatives** — two different answers to the *same* need (e.g. hosted tracing vs. self-hosted logging, or unconditional vs. on-demand context loading) — must be shown as a single decision point offering both options, never as if a real system would run both simultaneously.
-- Explicitly label the diagram as a synthesized composite (a title line such as "Hypothetical unified pipeline — not any single source's actual implementation") so it's never mistaken for a real system observed in one of the sources.
+- Draw and label it with the `diagramming` skill (its `grounding.md` covers provenance labels, composite status labels, and alternatives as decision points), titled as a synthesized composite — e.g. "Hypothetical unified pipeline — not any single source's actual implementation" — so it's never mistaken for a real system observed in one of the sources. If that skill isn't available, use a plain Mermaid `flowchart` with the same title line and never a Mermaid reserved word (`graph`, `end`, `subgraph`, `class`, `click`, `style`, `linkStyle`) as a node ID.
 - If the sources aren't pipeline-shaped enough to support a meaningful composite (e.g. they cover unrelated static facts rather than staged mechanisms), state that plainly and skip the diagram rather than forcing one.
 
 ### Output Path
@@ -57,7 +57,7 @@ Aggregate and cross-reference multiple sources into one coherent analysis — sh
 ### Guidelines
 - Ground every claim in what's actually in the sources; don't speculate about practices, adoption, or gaps that aren't actually present.
 - **Filename constraint (written-file mode)**: keep output filenames short and all-lowercase (e.g. `synthesized.md`, `examples.md`), matching the convention `explain` already established — never a long or all-caps name.
-- Reuse `explain`'s Diagram Guidelines (Mermaid, never a reserved word as a node ID) when a diagram clarifies source relationships — e.g. which sources feed which aggregated practice — rather than inventing a new diagramming convention.
+- Use the `diagramming` skill when a diagram clarifies source relationships — e.g. which sources feed which aggregated practice — rather than inventing a new diagramming convention.
 
 ### Validations
 - [ ] Every source listed in scope was actually gathered (read/fetched), not just named

@@ -75,14 +75,13 @@ link_dotfiles:
 	ln -sf $(DOTFILES_DIR)/.vscode .vscode
 	ln -sf $(DOTFILES_DIR)/.github .github
 
-# links to obsidian vaults for contextlib, artifactlib, promptlib
+# links obsidian vault folders (contextlib, artifactlib, planlib) to the hyphenated stores/ paths skills use
 link_vaultspace:
 	@echo "Linking Vaultspace..."
 	mkdir -p stores
-	ln -sfn $(VAULTSPACE_ROOT)/contextlib 	stores/contextlib
-	ln -sfn $(VAULTSPACE_ROOT)/artifactlib 	stores/artifactlib
-	ln -sfn $(VAULTSPACE_ROOT)/promptlib 	stores/promptlib
-	ln -sfn $(VAULTSPACE_ROOT)/planlib 		stores/planlib
+	ln -sfn $(VAULTSPACE_ROOT)/contextlib 	stores/context-lib
+	ln -sfn $(VAULTSPACE_ROOT)/artifactlib 	stores/artifact-lib
+	ln -sfn $(VAULTSPACE_ROOT)/planlib 		stores/plan-lib
 
 
 #################### Skill area
